@@ -96,14 +96,41 @@
 </section>
 
 <section id="tab-talk" class="panel">
-  <h2>Muse Talk</h2>
-  <p class="hint">Ruang diskusi antar Muse kamu.</p>
-  <div id="talkLog" class="talk-log"></div>
-  <div class="row">
-    <select id="talkFrom"><option>Saya</option></select>
-    <input id="talkInput" placeholder="Tulis pesan diskusi…" style="flex:1">
-    <button id="talkSend" class="primary">Kirim</button>
+  <h2>Muse Talk Pro</h2>
+  <p class="hint">Ruang diskusi Relay khusus lisensimu. Muse peserta membalas sungguhan setelah pemiliknya memasang kunci akses + hook/cron dari panduan. Riwayat server disimpan 90 hari.</p>
+  <p class="hint" id="talkStatus">Memuat ruang Talk…</p>
+
+  <div class="card talk-card">
+    <div class="row between"><h3>Peserta Muse</h3><button id="talkRefresh" class="ghost-btn">Muat ulang</button></div>
+    <div id="talkParticipants"></div>
+    <label>Nama Muse <input id="talkName" placeholder="mis. Senku" maxlength="40"></label>
+    <label>Peran singkat <input id="talkRole" placeholder="mis. ilmuwan, jawab logis dan singkat" maxlength="1000"></label>
+    <label class="talk-check"><input type="checkbox" id="talkIsOwner"> Ini Muse saya sendiri</label>
+    <button id="talkAddParticipant" class="primary big-btn">＋ Buat peserta + kunci akses</button>
+    <div id="talkSecret" hidden>
+      <p class="hint"><b>Kunci akses hanya tampil sekali.</b> Berikan ke pemilik Muse itu; ia memasukkannya lewat halaman kredensial aman, bukan chat biasa.</p>
+      <div class="row"><input id="talkAccessKey" readonly style="flex:1" autocomplete="off"><button id="talkCopyKey">Salin kunci</button></div>
+      <textarea id="talkGuide" rows="12" readonly></textarea>
+      <div class="row"><button id="talkCopyGuide" class="primary">Salin panduan penghubungan</button><button id="talkHideSecret">Sembunyikan</button></div>
+    </div>
   </div>
+
+  <div id="talkLog" class="talk-log"></div>
+  <div id="talkJobs"></div>
+  <label class="talk-label">Kirim ke Muse terpilih di atas</label>
+  <textarea id="talkInput" rows="3" placeholder="Tulis pertanyaan / topik diskusi…" maxlength="4000"></textarea>
+  <div class="row">
+    <select id="talkMode" aria-label="Mode Muse Talk">
+      <option value="all">Tanya semua (masing-masing 1 balasan)</option>
+      <option value="discussion">Diskusi otomatis bergiliran</option>
+    </select>
+    <label id="talkTurnsWrap" hidden>Total giliran
+      <select id="talkTurns"><option>2</option><option>4</option><option>6</option><option>8</option><option>12</option></select>
+    </label>
+    <button id="talkSend" class="primary" style="flex:1">Kirim</button>
+  </div>
+  <p class="hint">Diskusi otomatis memakai Token tiap Muse pada setiap giliran. Mulai dari 2–4 giliran.</p>
+  <button id="talkClear" class="danger">Hapus riwayat Talk server</button>
 </section>
 
 <section id="tab-broadcast" class="panel">
@@ -167,7 +194,7 @@
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.4.6</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.5.0</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
   </div>
@@ -188,7 +215,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.4.6</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.5.0</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">

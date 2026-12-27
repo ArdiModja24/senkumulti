@@ -64,7 +64,7 @@ function generateCode() {
 function cors(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.setHeader("Access-Control-Max-Age", "86400");
   if (req.method === "OPTIONS") { res.status(204).end(); return true; }
   return false;
@@ -76,4 +76,48 @@ function readBody(req) {
   return req.body;
 }
 
-module.exports = { OWNER_CODE_HASH, sha256, normalizeCode, codeHash, isAdmin, sql, ensureSchema, generateCode, readBody, cors };
+// Sesi aplikasi untuk fitur Pro server (Muse Talk): token pendek
+// terikat lisensi + perangkat, diterbitkan setelah kode lisensi lolos.
+// Token tidak berisi kode lisensi. Tanda tangan HMAC memakai hash kode
+// yang hanya ada di database; verifikasi selalu cek lisensi masih aktif,
+// belum kedaluwarsa, dan masih terikat perangkat yang sama.
+const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
+const deviceHash = (deviceId) => sha256("senkumulti-device:" + String(deviceId || "")).slice(0, 32);
+function issueSessionToken(lic) {
+  const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
+  const payload = ["v1", String(lic.id), String(exp), deviceHash(lic.device_id)].join(".");
+  const sig = crypto.createHmac("sha256", lic.code_hash).update(payload).digest("hex");
+  return payload + "." + sig;
+}
+async function verifySessionToken(token) {
+  const parts = String(token || "").trim().split(".");
+  if (parts.length !== 5 || parts[0] !== "v1") return null;
+  const [, id, expRaw, devHash, sig] = parts;
+  if (!/^\d+$/.test(id) || !/^\d+$/.test(expRaw)) return null;
+  if (Number(expRaw) < Math.floor(Date.now() / 1000)) return null;
+  await ensureSchema();
+  const rows = await sql(
+    `SELECT id, code_hash, plan, active, device_id, expires_at
+       FROM licenses WHERE id=$1`, [Number(id)]);
+  if (!rows.length) return null;
+  const lic = rows[0];
+  if (!lic.active || !lic.device_id) return null;
+  if (lic.expires_at && new Date(lic.expires_at) < new Date()) return null;
+  if (!hashEquals(deviceHash(lic.device_id), devHash)) return null;
+  const payload = parts.slice(0, 4).join(".");
+  const expected = crypto.createHmac("sha256", lic.code_hash).update(payload).digest("hex");
+  if (!hashEquals(expected, sig)) return null;
+  return lic;
+}
+function bearerToken(req) {
+  const h = String((req.headers && (req.headers.authorization || req.headers.Authorization)) || "");
+  const m = h.match(/^Bearer\s+(.+)$/i);
+  return m ? m[1].trim() : "";
+}
+const randomToken = (prefix) => prefix + crypto.randomBytes(32).toString("base64url");
+
+module.exports = {
+  OWNER_CODE_HASH, sha256, normalizeCode, codeHash, isAdmin, sql,
+  ensureSchema, generateCode, readBody, cors, hashEquals,
+  issueSessionToken, verifySessionToken, bearerToken, randomToken,
+};

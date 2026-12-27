@@ -258,3 +258,25 @@ body[data-theme=mint] input[type=range]{accent-color:var(--mint)}
  background:transparent;border:0;border-radius:14px;color:var(--muted);
  font-size:24px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dots-btn:active{background:var(--card2);color:var(--cyan)}
+
+/* Muse Talk Pro Relay v1.5.0 */
+.talk-card{margin-top:14px}.talk-card h3{margin:0}
+.talk-participant{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;
+ background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px;margin:9px 0}
+.talk-participant.off{opacity:.55}
+.talk-check{display:flex;gap:9px;align-items:flex-start;color:var(--text);cursor:pointer}
+.talk-check input{width:20px;height:20px;accent-color:var(--cyan);flex:0 0 auto}
+.talk-check small{display:block;color:var(--muted);margin-top:3px;line-height:1.4}
+.talk-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.talk-actions button{padding:7px 9px;font-size:12px}
+#talkSecret{border:1px dashed var(--gold);border-radius:16px;padding:12px;margin-top:14px}
+#talkGuide{width:100%;margin-top:8px;font-size:12px;line-height:1.45}
+.talk-log{max-height:55vh}
+.msg{display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.msg.mine{align-self:flex-end;background:linear-gradient(135deg,#0b6e54,#073b2f);border-color:var(--cyan)}
+.msg.muse{align-self:flex-start}
+.msg span{white-space:pre-wrap;line-height:1.5}
+.talk-job{border:1px solid var(--gold);color:var(--gold);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:13px}
+.talk-label{display:block;color:var(--muted);font-size:14px;margin:12px 0 6px}
+#talkInput{width:100%}
+@media(max-width:560px){.talk-participant{flex-direction:column}.talk-actions{justify-content:flex-start}}
