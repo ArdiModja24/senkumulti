@@ -4,7 +4,7 @@ const KEY="senkumulti_v1";
 const PRO_TABS=["talk","approve","bank","mana"];
 const FENCE=["Pembayaran / checkout","Hapus data / file","Password & kode OTP","Transfer crystal / uang","Login akun baru","Ubah aturan keamanan"];
 const APPROVE_CATS=["Baca file & catatan","Cari web / riset","Buat draft teks","Render gambar","Jalankan tes lokal","Kirim pesan grup Kerajaan Sains"];
-function emptySlot(i){return{name:"Slot "+(i+1),url:"",status:"Belum login",note:"",mana:100,bonus:100,avatar:""}}
+function emptySlot(i){return{name:"Slot "+(i+1),url:"",status:"Belum login",note:"",mana:100,bonus:100,avatar:"",nameSource:"",avatarSource:"",detectedName:""}}
 function defaults(){return{
  plan:"free",theme:"mint",selected:0,cleanV133:true,
  slots:Array.from({length:20},(_,i)=>emptySlot(i)),
@@ -27,7 +27,14 @@ if(!S.cleanV133){
 }
 /* v1.3.5: slot yang sudah punya URL sesi tapi statusnya masih
    "Belum login" (sudah login sebelum update) ditandai Aktif. */
-S.slots.forEach(sl=>{if(typeof sl.avatar!=="string")sl.avatar=""});
+S.slots.forEach((sl,i)=>{if(typeof sl.avatar!=="string")sl.avatar="";
+ if(typeof sl.nameSource!=="string")sl.nameSource="";
+ if(typeof sl.avatarSource!=="string")sl.avatarSource="";
+ if(typeof sl.detectedName!=="string")sl.detectedName="";
+ /* v1.3.7: nama/avatar yang sudah diatur manual sebelum update
+    tidak boleh ditimpa deteksi otomatis. */
+ if(sl.avatar&&!sl.avatarSource)sl.avatarSource="manual";
+ if(sl.name&&sl.name!=="Slot "+(i+1)&&!sl.nameSource)sl.nameSource="manual"});
 let migrated135=false;
 S.slots.forEach(sl=>{if(sl.url&&sl.status==="Belum login"){sl.status="Aktif";migrated135=true}});
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
@@ -54,8 +61,9 @@ function applyPlan(){
 $("#themeSelect").onchange=e=>{S.theme=e.target.value;document.body.dataset.theme=S.theme;save()};
 
 /* slots */
-function avatarHTML(s){return s.avatar&&s.avatar.startsWith("data:image/")
- ?`<span class="avatar has-img"><img src="${esc(s.avatar)}" alt=""></span>`
+const avatarSrc=s=>s.avatar&&(s.avatar.startsWith("data:image/")||s.avatar.startsWith("https://"))?s.avatar:"";
+function avatarHTML(s){return avatarSrc(s)
+ ?`<span class="avatar has-img"><img src="${esc(avatarSrc(s))}" alt=""></span>`
  :`<span class="avatar">${esc((s.name||"M")[0].toUpperCase())}</span>`}
 function dotClass(st){return st==="Aktif"||st==="Login"?"on":st==="Limit"?"limit":st==="Istirahat"?"rest":""}
 function renderSlots(){
@@ -85,13 +93,17 @@ function renderSlots(){
 }
 function fillDetail(){const s=S.slots[S.selected];$("#detailTitle").textContent=s.name;
  const da=$("#detailAvatar");
- if(s.avatar&&s.avatar.startsWith("data:image/"))da.innerHTML=`<img src="${esc(s.avatar)}" alt="">`;
+ if(avatarSrc(s))da.innerHTML=`<img src="${esc(avatarSrc(s))}" alt="">`;
  else da.textContent=(s.name||"M")[0].toUpperCase();
  $("#removeAvatarBtn").hidden=!s.avatar;
  const bd=$("#detailBadge");bd.textContent=s.status==="Aktif"||s.status==="Login"?"Aktif":s.status;
  bd.style.background=s.status==="Limit"?"var(--danger)":s.status==="Istirahat"?"#92600a":s.status==="Belum login"?"#334155":"var(--green)";
  $("#detailName").value=s.name;$("#detailUrl").value=s.url;$("#detailStatus").value=s.status;$("#detailNote").value=s.note}
-$("#saveSlot").onclick=()=>{Object.assign(S.slots[S.selected],{name:$("#detailName").value||"Slot",url:$("#detailUrl").value.trim(),status:$("#detailStatus").value,note:$("#detailNote").value});save();renderSlots();renderMana();renderTalk()};
+$("#saveSlot").onclick=()=>{const sl=S.slots[S.selected],newName=$("#detailName").value||"Slot";
+ /* nama yang diubah tangan = manual, deteksi tidak menimpanya;
+    dikembalikan ke "Slot N" = boleh dideteksi lagi. */
+ if(newName!==sl.name)sl.nameSource=/^Slot \d+$/.test(newName)?"":"manual";
+ Object.assign(sl,{name:newName,url:$("#detailUrl").value.trim(),status:$("#detailStatus").value,note:$("#detailNote").value});save();renderSlots();renderMana();renderTalk()};
 /* Tandai login setelah kembali dari Buka Akun:
    - APK: SlotActivity mengembalikan URL terakhir; login dianggap berhasil
      bila URL akhir di muse.ai (bukan auth.muse.ai / halaman login).
@@ -102,11 +114,30 @@ function markSlotActive(i,url){
  const sl=S.slots[i];if(!sl)return;
  if(url)sl.url=url; else if(!sl.url)sl.url="https://muse.ai";
  if(sl.status==="Belum login"||sl.status==="Login")sl.status="Aktif";
- sl.lastOpenedAt=Date.now();save();renderSlots();renderMana();renderTalk();
+ sl.lastOpenedAt=Date.now();
+ try{save()}catch{ /* penyimpanan penuh: lepas avatar otomatis, simpan sisanya */
+   if(sl.avatarSource==="auto"){sl.avatar="";sl.avatarSource=""}
+   try{save()}catch{}}
+ renderSlots();renderMana();renderTalk();
 }
-window.onSlotReturn=(slot,url,loggedIn)=>{
+/* Nama + avatar Muse terdeteksi dari sesi slot (APK). Yang sudah diatur
+   manual tidak ditimpa; slot "Slot N" otomatis jadi nama Muse-nya. */
+function applyDetected(i,name,avatar){
+ const sl=S.slots[i];if(!sl)return;
+ name=String(name||"").trim();
+ if(name&&name.length<=40&&sl.nameSource!=="manual"&&
+    (sl.nameSource==="auto"||/^Slot \d+$/.test(sl.name))){
+   sl.name=name;sl.nameSource="auto";sl.detectedName=name;
+ }
+ avatar=String(avatar||"");
+ if(avatar&&avatar.length<=450000&&sl.avatarSource!=="manual"&&
+    (avatar.startsWith("data:image/")||avatar.startsWith("https://"))){
+   sl.avatar=avatar;sl.avatarSource="auto";
+ }
+}
+window.onSlotReturn=(slot,url,loggedIn,name,avatar)=>{
  const i=slot-1;pendingSlot=-1;
- if(loggedIn)markSlotActive(i,url);
+ if(loggedIn){applyDetected(i,name,avatar);markSlotActive(i,url)}
  else{const sl=S.slots[i];if(sl&&url&&sl.status!=="Belum login"){sl.url=url;save();renderSlots()}}
 };
 function settlePendingWeb(){
@@ -241,7 +272,8 @@ function pickAvatar(){$("#avatarInput").click()}
 $("#detailAvatar").onclick=pickAvatar;
 $("#avatarBtn").onclick=pickAvatar;
 $("#removeAvatarBtn").onclick=()=>{if(confirm("Hapus avatar slot ini?")){
-  S.slots[S.selected].avatar="";save();renderSlots()}};
+  const sl=S.slots[S.selected];sl.avatar="";sl.avatarSource="manual"; /* jangan dideteksi ulang */
+  save();renderSlots()}};
 $("#avatarInput").onchange=e=>{
  const file=e.target.files&&e.target.files[0];
  e.target.value=""; /* supaya foto yang sama bisa dipilih lagi */
@@ -255,9 +287,9 @@ $("#avatarInput").onchange=e=>{
   const ctx=cv.getContext("2d");
   ctx.fillStyle="#04382c";ctx.fillRect(0,0,size,size);
   ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
-  const sl=S.slots[S.selected],old=sl.avatar;
-  sl.avatar=cv.toDataURL("image/jpeg",0.85);
-  try{save()}catch{sl.avatar=old;return alert("Penyimpanan penuh, avatar tidak tersimpan.")}
+  const sl=S.slots[S.selected],old=sl.avatar,oldSrc=sl.avatarSource;
+  sl.avatar=cv.toDataURL("image/jpeg",0.85);sl.avatarSource="manual";
+  try{save()}catch{sl.avatar=old;sl.avatarSource=oldSrc;return alert("Penyimpanan penuh, avatar tidak tersimpan.")}
   renderSlots();
  };
  img.onerror=()=>{URL.revokeObjectURL(url);alert("Foto tidak bisa dibaca, coba foto lain.")};
