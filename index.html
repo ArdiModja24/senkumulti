@@ -59,7 +59,10 @@
   <!-- DETAIL AKUN -->
   <div class="card detail" id="slotDetail">
     <div class="detail-head"><button class="back" data-goto="slots">‹</button><h3>Detail Akun</h3><span>⋮</span></div>
-    <div class="detail-ring"><div class="detail-avatar" id="detailAvatar">?</div></div>
+    <div class="detail-ring"><button type="button" class="detail-avatar" id="detailAvatar" aria-label="Ganti avatar dari galeri" title="Ketuk untuk ganti avatar dari galeri">?</button></div>
+    <p class="hint center avatar-hint">📷 Ketuk avatar untuk ganti dari galeri</p>
+    <button type="button" id="removeAvatarBtn" class="ghost-btn" hidden>Hapus avatar</button>
+    <input id="avatarInput" type="file" accept="image/*" hidden>
     <div class="detail-name" id="detailTitle">Pilih slot</div>
     <span class="badge-aktif" id="detailBadge">Belum login</span>
     <label>✏️ Ubah Nama Akun <input id="detailName"></label>
@@ -70,6 +73,7 @@
     <label>📝 Catatan <input id="detailNote" placeholder="mis. akun utama"></label>
     <div class="detail-actions">
       <button id="editSlotBtn">✏️<span>Ubah Nama</span></button>
+      <button id="avatarBtn">📷<span>Ganti Avatar</span></button>
       <button id="switchSlotBtn">⇄<span>Ganti Akun</span></button>
       <button id="deleteSlotBtn" class="danger-tile">🗑️<span>Hapus Akun</span></button>
     </div>
@@ -176,7 +180,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.3.5</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.3.6</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">

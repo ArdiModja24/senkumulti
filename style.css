@@ -201,3 +201,16 @@ body[data-theme=mint] .bottom-nav button.active .nav-ico{filter:drop-shadow(0 0 
 body[data-theme=mint] .bottom-nav button.active{color:var(--mint)}
 body[data-theme=mint] .switch:checked{background:var(--teal)}
 body[data-theme=mint] input[type=range]{accent-color:var(--mint)}
+
+
+/* avatar foto slot */
+.avatar{overflow:hidden}
+.avatar img,.detail-avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.detail-avatar{border:0;cursor:pointer;padding:0;overflow:hidden;font-family:inherit}
+.detail-avatar:active{transform:scale(.96)}
+.avatar-hint{margin:2px 0 0}
+#removeAvatarBtn{display:block;margin:8px auto 0}
+#removeAvatarBtn[hidden]{display:none}
+.detail-actions{grid-template-columns:repeat(4,1fr)}
+.detail-actions button{padding:15px 3px}
+.detail-actions span{font-size:12px;line-height:1.25}
