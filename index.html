@@ -151,11 +151,34 @@
 
 <section id="tab-bank" class="panel">
   <h2>Bank API Key</h2>
-  <p class="hint">Key disimpan <b>lokal di perangkat ini</b>, terenkripsi AES-GCM dari passphrase kamu. Tidak dikirim ke server.</p>
-  <p class="hint"><b>Fungsinya hanya menyimpan API key</b> agar aman dan mudah diambil lagi. SenkuMulti tidak menjalankan atau memakai key itu secara otomatis, dan tidak menambah saldo, kuota, atau limit layanan. Saat dibutuhkan, buka bank, tekan <b>Lihat</b>, lalu salin key ke layanan yang kamu pakai.</p>
-  <div class="row"><input id="bankPass" type="password" placeholder="Passphrase bank" style="flex:1"><button id="bankUnlock" class="primary">Buka / buat bank</button></div>
+  <p class="hint"><b>Fungsinya hanya menyimpan API key</b> di perangkat ini agar aman dan mudah diambil lagi. SenkuMulti tidak menjalankan atau memakai key itu secara otomatis, dan tidak menambah saldo, kuota, atau limit layanan.</p>
+  <div id="bankStatus" class="bank-status locked" role="status" aria-live="polite"></div>
+  <div id="bankLogin">
+    <label class="bank-label" for="bankPass" id="bankPassLabel">Password bank</label>
+    <div class="bank-pass-row">
+      <input id="bankPass" type="password" placeholder="Masukkan password bank" autocomplete="current-password">
+      <button id="bankPassToggle" type="button" aria-label="Lihat password">👁️ Lihat</button>
+    </div>
+    <div id="bankConfirmWrap" hidden>
+      <label class="bank-label" for="bankPassConfirm">Ulangi password yang sama</label>
+      <input id="bankPassConfirm" type="password" placeholder="Ulangi password bank" autocomplete="new-password">
+      <p class="hint bank-note">Password ini hanya ada di HP kamu. Kalau lupa, key yang sudah tersimpan tidak bisa dibuka lagi.</p>
+    </div>
+    <button id="bankUnlock" class="primary bank-main-btn">🔓 Buka bank</button>
+    <p id="bankMsg" class="bank-msg" role="alert" aria-live="polite"></p>
+  </div>
   <div id="bankArea" hidden>
-    <div class="row"><input id="keyName" placeholder="Nama layanan"><input id="keyValue" type="password" placeholder="API key"><button id="keyAdd" class="primary">Simpan terenkripsi</button></div>
+    <div class="bank-open-head">
+      <div><b>Tambah API key</b><small>Isi nama layanan dan tempel key-nya, lalu simpan.</small></div>
+      <button id="bankLock" type="button">🔒 Kunci bank</button>
+    </div>
+    <label class="bank-label" for="keyName">Nama layanan</label>
+    <input id="keyName" class="bank-field" placeholder="Contoh: Gemini">
+    <label class="bank-label" for="keyValue">API key</label>
+    <input id="keyValue" class="bank-field" type="password" placeholder="Tempel API key di sini" autocomplete="off">
+    <button id="keyAdd" class="primary bank-main-btn">💾 Simpan key</button>
+    <p id="keyMsg" class="bank-msg" role="status" aria-live="polite"></p>
+    <h3 class="bank-list-title">Key tersimpan</h3>
     <div id="keyList"></div>
   </div>
 </section>
@@ -195,7 +218,7 @@
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.5.2</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.5.3</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
   </div>
@@ -216,7 +239,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.5.2</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.5.3</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">

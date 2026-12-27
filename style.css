@@ -292,3 +292,46 @@ body[data-theme=mint] input[type=range]{accent-color:var(--mint)}
 .usage-bar.low i{background:linear-gradient(90deg,#ef4444,#f97316)}
 .usage-low{color:var(--danger)!important}
 .usage-updated{display:block;margin-top:12px}
+
+/* Bank API Key user friendly v1.5.3 */
+.bank-status{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:18px;
+ padding:15px 16px;margin:14px 0;background:var(--card)}
+.bank-status .bank-status-ico{font-size:30px;line-height:1;flex:0 0 auto}
+.bank-status b{display:block;font-size:17px;margin-bottom:3px}
+.bank-status small{display:block;color:var(--muted);line-height:1.45}
+.bank-status.locked{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--card))}
+.bank-status.open{border-color:var(--green);background:color-mix(in srgb,var(--green) 11%,var(--card))}
+.bank-status.new{border-color:var(--cyan)}
+.bank-status.error{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--card))}
+.bank-label{display:block;color:var(--muted);font-size:14px;font-weight:700;margin:14px 0 7px}
+.bank-pass-row{display:flex;gap:8px}
+.bank-pass-row input{flex:1;min-width:0}
+.bank-pass-row button{flex:0 0 auto}
+#bankPassConfirm,.bank-field{width:100%}
+.bank-note{margin:8px 0 0}
+.bank-main-btn{width:100%;padding:15px 16px;margin-top:16px;font-size:16px;border-radius:15px}
+.bank-main-btn:disabled{opacity:.55;cursor:wait}
+.bank-msg{min-height:22px;margin:10px 2px 0;line-height:1.45;font-weight:700}
+.bank-msg.ok{color:var(--green)}
+.bank-msg.err{color:var(--danger)}
+.bank-msg.warn{color:var(--warn)}
+.bank-open-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:6px}
+.bank-open-head b{font-size:17px}
+.bank-open-head small{display:block;color:var(--muted);line-height:1.45;margin-top:3px}
+.bank-open-head button{flex:0 0 auto}
+.bank-list-title{margin:20px 0 4px;font-size:17px}
+.key-item{align-items:flex-start}
+.key-main{flex:1;min-width:0}
+.key-main b{display:block;overflow-wrap:anywhere}
+.key-main small{display:block;color:var(--muted);margin-top:3px}
+.key-value{display:block;width:100%;margin-top:10px;padding:10px 12px;border:1px dashed var(--line);
+ border-radius:12px;background:var(--bg);color:var(--cyan);font-family:ui-monospace,monospace;
+ font-size:13px;line-height:1.45;overflow-wrap:anywhere;user-select:all}
+.key-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:430px){
+ .bank-pass-row{align-items:stretch}
+ .bank-open-head{flex-direction:column}
+ .bank-open-head button{width:100%}
+ .key-item{flex-direction:column}
+ .key-actions{width:100%;justify-content:flex-start}
+}

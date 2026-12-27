@@ -459,25 +459,241 @@ function renderApprove(){
  $("#fenceList").innerHTML=FENCE.map(f=>`<div class="approve-item fence"><span>🔒 ${esc(f)}</span><b>SELALU MANUAL</b></div>`).join("");
 }
 
-/* bank api key: AES-GCM, passphrase -> PBKDF2 */
+/* Bank API Key: AES-GCM, password -> PBKDF2.
+   Password diverifikasi sungguhan sebelum bank dibuka. Bank lama yang
+   belum punya penanda verifikasi dicek dari key pertamanya; bila benar,
+   penanda dibuat otomatis supaya percobaan berikutnya langsung jelas. */
 let bankKey=null;
+if(!S.bank||typeof S.bank!=="object")S.bank={salt:null,items:[],check:null};
+if(!Array.isArray(S.bank.items))S.bank.items=[];
+const BANK_CHECK_TEXT="SENKUMULTI_BANK_OK_V1";
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function derive(pass,salt){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
-$("#bankUnlock").onclick=async()=>{const pass=$("#bankPass").value;if(pass.length<6)return alert("Passphrase minimal 6 karakter.");
- if(!S.bank.salt){S.bank.salt=b64(crypto.getRandomValues(new Uint8Array(16)));save()}
- bankKey=await derive(pass,unb64(S.bank.salt));$("#bankArea").hidden=false;renderKeys()};
-$("#keyAdd").onclick=async()=>{if(!bankKey)return;const name=$("#keyName").value.trim(),val=$("#keyValue").value.trim();
- if(!name||!val)return alert("Nama + key wajib diisi.");
+async function bankEncrypt(key,text){
  const iv=crypto.getRandomValues(new Uint8Array(12));
- const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},bankKey,new TextEncoder().encode(val));
- S.bank.items.push({name,iv:b64(iv),ct:b64(ct)});$("#keyValue").value="";save();renderKeys()};
-function renderKeys(){$("#keyList").innerHTML=S.bank.items.map((k,i)=>`<div class="key-item"><span>🔑 ${esc(k.name)}</span><span><button data-show="${i}">Lihat</button> <button data-del="${i}">Hapus</button></span></div>`).join("")||'<p class="hint">Belum ada key.</p>';
- $$("#keyList [data-show]").forEach(b=>b.onclick=async()=>{const k=S.bank.items[+b.dataset.show];
-   try{const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(k.iv)},bankKey,unb64(k.ct));
-   prompt(k.name+" (salin manual):",new TextDecoder().decode(pt))}catch{alert("Passphrase salah.")}});
- $$("#keyList [data-del]").forEach(b=>b.onclick=()=>{if(confirm("Hapus key ini?")){S.bank.items.splice(+b.dataset.del,1);save();renderKeys()}})}
+ const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(text));
+ return{iv:b64(iv),ct:b64(ct)};
+}
+async function bankDecrypt(key,item){
+ const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(item.iv)},key,unb64(item.ct));
+ return new TextDecoder().decode(pt);
+}
+function bankNeedsSetup(){return !S.bank.salt||(!S.bank.check&&S.bank.items.length===0)}
+function setBankMsg(text="",type=""){
+ const el=$("#bankMsg");if(!el)return;
+ el.textContent=text;el.className="bank-msg"+(type?" "+type:"");
+}
+function setKeyMsg(text="",type=""){
+ const el=$("#keyMsg");if(!el)return;
+ el.textContent=text;el.className="bank-msg"+(type?" "+type:"");
+}
+function renderBankStatus(errorText=""){
+ const el=$("#bankStatus");if(!el)return;
+ const count=S.bank.items.length;
+ const countText=count?`${count} API key tersimpan di bank ini.`:"Belum ada API key tersimpan.";
+ let cls="locked",ico="🔒",title="Bank terkunci",detail=`${countText} Masukkan password bank untuk membukanya.`;
+ if(errorText){
+  cls="error";ico="❌";title="Password salah";detail=errorText;
+ }else if(bankKey){
+  cls="open";ico="🔓";title="Bank terbuka";detail=`Password benar. ${countText} Kamu bisa menambah, melihat, menyalin, atau menghapus key.`;
+ }else if(!S.bank.salt){
+  cls="new";ico="✨";title="Bank belum dibuat";detail="Buat password bank dulu. Password ini dipakai setiap kali kamu membuka Bank API Key.";
+ }else if(bankNeedsSetup()){
+  cls="new";ico="✨";title="Bank masih kosong";detail="Belum ada key tersimpan. Password yang kamu buat sekarang akan menjadi password bank.";
+ }
+ el.className="bank-status "+cls;
+ el.innerHTML=`<span class="bank-status-ico" aria-hidden="true">${ico}</span><span><b>${esc(title)}</b><small>${esc(detail)}</small></span>`;
+}
+function renderBankUI(){
+ const setup=bankNeedsSetup();
+ $("#bankLogin").hidden=!!bankKey;
+ $("#bankArea").hidden=!bankKey;
+ $("#bankConfirmWrap").hidden=!setup;
+ $("#bankPassLabel").textContent=setup?"Buat password bank":"Password bank";
+ $("#bankPass").placeholder=setup?"Buat password, minimal 6 karakter":"Masukkan password bank";
+ $("#bankPass").autocomplete=setup?"new-password":"current-password";
+ $("#bankUnlock").textContent=setup?"✨ Buat password & buka bank":"🔓 Buka bank";
+ renderBankStatus();
+ if(bankKey)renderKeys();
+}
+async function verifyBankPassword(key){
+ if(S.bank.check){
+  try{return await bankDecrypt(key,S.bank.check)===BANK_CHECK_TEXT}catch{return false}
+ }
+ if(S.bank.items.length){
+  try{
+   await bankDecrypt(key,S.bank.items[0]);
+   S.bank.check=await bankEncrypt(key,BANK_CHECK_TEXT);
+   save();
+   return true;
+  }catch{return false}
+ }
+ return true;
+}
+$("#bankPassToggle").onclick=()=>{
+ const show=$("#bankPass").type==="password";
+ $("#bankPass").type=show?"text":"password";
+ $("#bankPassConfirm").type=show?"text":"password";
+ $("#bankPassToggle").textContent=show?"🙈 Sembunyikan":"👁️ Lihat";
+ $("#bankPassToggle").setAttribute("aria-label",show?"Sembunyikan password":"Lihat password");
+};
+async function unlockBank(){
+ const pass=$("#bankPass").value;
+ const setup=bankNeedsSetup();
+ setBankMsg("");
+ if(pass.length<6){
+  renderBankStatus();
+  setBankMsg("⚠️ Password minimal 6 karakter.","warn");
+  $("#bankPass").focus();
+  return;
+ }
+ if(setup&&pass!==$("#bankPassConfirm").value){
+  renderBankStatus();
+  setBankMsg("❌ Password ulangan tidak sama. Periksa lagi, bank belum dibuat.","err");
+  $("#bankPassConfirm").focus();
+  return;
+ }
+ const btn=$("#bankUnlock");
+ btn.disabled=true;
+ btn.textContent=setup?"⏳ Membuat bank…":"⏳ Memeriksa password…";
+ try{
+  if(!S.bank.salt)S.bank.salt=b64(crypto.getRandomValues(new Uint8Array(16)));
+  const candidate=await derive(pass,unb64(S.bank.salt));
+  if(setup){
+   S.bank.check=await bankEncrypt(candidate,BANK_CHECK_TEXT);
+   save();
+   bankKey=candidate;
+   $("#bankPass").value="";$("#bankPassConfirm").value="";
+   renderBankUI();
+   setKeyMsg("✅ Bank berhasil dibuat dan sekarang terbuka.","ok");
+   return;
+  }
+  const ok=await verifyBankPassword(candidate);
+  if(!ok){
+   bankKey=null;
+   renderBankUI();
+   renderBankStatus("Bank tetap terkunci dan key tidak ditampilkan. Coba masukkan password yang sama seperti saat bank dibuat.");
+   setBankMsg("❌ Password salah. Bank belum terbuka.","err");
+   $("#bankPass").value="";
+   $("#bankPass").focus();
+   return;
+  }
+  bankKey=candidate;
+  $("#bankPass").value="";$("#bankPassConfirm").value="";
+  renderBankUI();
+  setKeyMsg("✅ Password benar. Bank terbuka.","ok");
+ }catch{
+  bankKey=null;
+  renderBankUI();
+  setBankMsg("❌ Bank belum bisa dibuka. Coba lagi sebentar.","err");
+ }finally{
+  btn.disabled=false;
+  btn.textContent=bankNeedsSetup()?"✨ Buat password & buka bank":"🔓 Buka bank";
+ }
+}
+$("#bankUnlock").onclick=unlockBank;
+[$("#bankPass"),$("#bankPassConfirm")].forEach(input=>{
+ input.addEventListener("keydown",e=>{if(e.key==="Enter")unlockBank()});
+});
+$("#bankLock").onclick=()=>{
+ bankKey=null;
+ $("#bankPass").value="";$("#bankPassConfirm").value="";
+ $("#keyName").value="";$("#keyValue").value="";
+ setKeyMsg("");
+ renderBankUI();
+ setBankMsg("🔒 Bank sudah dikunci. Masukkan password untuk membuka lagi.","ok");
+};
+$("#keyAdd").onclick=async()=>{
+ if(!bankKey){setBankMsg("🔒 Bank masih terkunci. Buka bank dulu.","warn");return}
+ const name=$("#keyName").value.trim(),val=$("#keyValue").value.trim();
+ if(!name){setKeyMsg("⚠️ Isi nama layanan dulu, contoh: Gemini.","warn");$("#keyName").focus();return}
+ if(!val){setKeyMsg("⚠️ Tempel API key dulu.","warn");$("#keyValue").focus();return}
+ const btn=$("#keyAdd");
+ btn.disabled=true;btn.textContent="⏳ Menyimpan…";
+ try{
+  const encrypted=await bankEncrypt(bankKey,val);
+  S.bank.items.push({name,...encrypted});
+  save();
+  $("#keyName").value="";$("#keyValue").value="";
+  renderBankUI();
+  setKeyMsg(`✅ Key ${name} berhasil disimpan.`,"ok");
+ }catch{
+  setKeyMsg("❌ Key belum tersimpan. Coba lagi sebentar.","err");
+ }finally{
+  btn.disabled=false;btn.textContent="💾 Simpan key";
+ }
+};
+async function copyBankKey(text){
+ try{
+  if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(text);
+   return true;
+  }
+ }catch{}
+ try{
+  const ta=document.createElement("textarea");
+  ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.focus();ta.select();
+  const ok=document.execCommand("copy");
+  ta.remove();
+  return ok;
+ }catch{return false}
+}
+function bankDecryptFailed(){
+ bankKey=null;
+ renderBankUI();
+ renderBankStatus("Key tidak bisa dibuka dengan password ini. Bank dikunci lagi demi keamanan.");
+ setBankMsg("❌ Password tidak cocok atau data key rusak.","err");
+}
+function renderKeys(){
+ const list=$("#keyList");if(!list)return;
+ list.innerHTML=S.bank.items.map((k,i)=>`
+  <div class="key-item">
+   <div class="key-main">
+    <b>🔑 ${esc(k.name)}</b>
+    <small>Key tersembunyi. Tekan Lihat atau Salin bila dibutuhkan.</small>
+    <span class="key-value" id="keyValue-${i}" hidden></span>
+   </div>
+   <span class="key-actions">
+    <button data-show="${i}">👁️ Lihat</button>
+    <button data-copy="${i}">📋 Salin</button>
+    <button data-del="${i}" class="danger">Hapus</button>
+   </span>
+  </div>`).join("")||'<p class="hint">Belum ada key. Tambahkan key pertama lewat formulir di atas.</p>';
+ $$("#keyList [data-show]").forEach(b=>b.onclick=async()=>{
+  const i=+b.dataset.show,k=S.bank.items[i],box=$("#keyValue-"+i);
+  if(!box.hidden){
+   box.hidden=true;box.textContent="";b.textContent="👁️ Lihat";
+   return;
+  }
+  try{
+   box.textContent=await bankDecrypt(bankKey,k);
+   box.hidden=false;b.textContent="🙈 Sembunyikan";
+  }catch{bankDecryptFailed()}
+ });
+ $$("#keyList [data-copy]").forEach(b=>b.onclick=async()=>{
+  const k=S.bank.items[+b.dataset.copy];
+  try{
+   const text=await bankDecrypt(bankKey,k);
+   if(await copyBankKey(text))setKeyMsg(`✅ Key ${k.name} sudah disalin.`,"ok");
+   else{
+    prompt(`Salin key ${k.name} manual:`,text);
+    setKeyMsg("ℹ️ Salin key dari kotak yang muncul.","warn");
+   }
+  }catch{bankDecryptFailed()}
+ });
+ $$("#keyList [data-del]").forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.del,k=S.bank.items[i];
+  if(!confirm(`Hapus key ${k.name}? Key ini tidak bisa dikembalikan.`))return;
+  S.bank.items.splice(i,1);
+  save();
+  renderBankUI();
+  setKeyMsg(`✅ Key ${k.name} sudah dihapus.`,"ok");
+ });
+}
+renderBankUI();
 
 /* Monitor Token otomatis: angka datang dari halaman Muse slot (APK).
    Nilai manual lama tidak ditampilkan sebagai data otomatis. */
@@ -677,7 +893,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.5.2",APP_VERSION_CODE=152;
+const APP_VERSION="1.5.3",APP_VERSION_CODE=153;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){
