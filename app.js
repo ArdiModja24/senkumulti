@@ -108,7 +108,12 @@ if(!S.cleanV144){
  S.cleanV144=true;
  try{save()}catch{}
 }
-const isPro=()=>S.plan!=="free";
+/* Anti Pro palsu: plan lokal tanpa kode lisensi hasil aktivasi server
+   tidak diakui. Mengedit localStorage saja tidak membuka Pro. */
+if(S.plan!=="free"&&(!S.licenseActivated||!S.licenseCode)){
+ S.plan="free";S.sessionToken="";try{save()}catch{}
+}
+const isPro=()=>S.plan!=="free"&&!!S.licenseActivated&&!!S.licenseCode;
 const slotLimit=()=>isPro()?20:10;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -931,6 +936,12 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 /* init */
 document.body.dataset.theme=S.theme;$("#themeSelect").value=S.theme;
 applyPlan();renderTalk();renderBroadcast();
+/* APK hasil bongkar + tanda tangan ulang: sertifikat berubah,
+   native menolak dan pengguna diarahkan ke versi resmi. */
+try{if(window.Android&&Android.isOfficial&&!Android.isOfficial()){
+ S.plan="free";S.sessionToken="";save();applyPlan();
+ const lm=$("#licenseMsg");if(lm)lm.textContent="⚠️ APK ini bukan versi resmi SenkuMulti. Unduh dari multi.senkustudio.my.id.";
+}}catch{}
 
 /* redesign: splash, bottom nav, tambah akun */
 setTimeout(()=>$("#splash")?.classList.add("hide"),1400);
@@ -1003,7 +1014,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.5.8",APP_VERSION_CODE=158;
+const APP_VERSION="1.5.9",APP_VERSION_CODE=159;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

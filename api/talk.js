@@ -586,7 +586,7 @@ module.exports = async (req, res) => {
   } catch (e) {
     return res.status(500).json({
       ok: false,
-      error: "Server Muse Talk bermasalah, coba lagi sebentar. (" + e.message + ")",
+      error: "Server Muse Talk bermasalah, coba lagi sebentar.",
     });
   }
 };

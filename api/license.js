@@ -2,7 +2,7 @@
 // Aturan: 1 lisensi = 1 perangkat. Install ulang di perangkat yang sama
 // boleh aktif lagi (deviceId APK dari Android ID, stabil). Pindah perangkat
 // harus reset oleh admin. Tidak bisa dipakai 2 HP bersamaan.
-const { OWNER_CODE_HASH, codeHash, normalizeCode, sql, ensureSchema, readBody, cors, issueSessionToken } = require("./_lib");
+const { OWNER_CODE_HASH, codeHash, normalizeCode, sql, ensureSchema, readBody, cors, issueSessionToken, attemptKey, licenseLocked, recordLicenseFail, clearLicenseFails } = require("./_lib");
 
 module.exports = async (req, res) => {
   if (cors(req, res)) return;
@@ -14,6 +14,9 @@ module.exports = async (req, res) => {
   if (!deviceId) return res.status(400).json({ pro: false, error: "Perangkat tidak dikenali. Perbarui aplikasi lalu coba lagi." });
   try {
     await ensureSchema();
+    const aKey = attemptKey(req, deviceId);
+    if (await licenseLocked(aKey))
+      return res.status(429).json({ pro: false, error: "Terlalu banyak percobaan kode salah. Tunggu 15 menit lalu coba lagi." });
     const hash = codeHash(code);
     // Kode pemilik: baris dibuat sekali saat aktivasi pertama,
     // sesudah itu aturan ikat-perangkat yang sama berlaku.
@@ -27,6 +30,7 @@ module.exports = async (req, res) => {
     const rows = await sql(
       `SELECT id, code_hash, plan, active, device_id, expires_at FROM licenses WHERE code_hash=$1`, [hash]);
     const fail = async (status, error) => {
+      if (status === 401) await recordLicenseFail(aKey).catch(() => {});
       await new Promise((r) => setTimeout(r, 300)); // rem tebak kode
       return res.status(status).json({ pro: false, error });
     };
@@ -50,12 +54,13 @@ module.exports = async (req, res) => {
       }
     }
     lic.device_id = deviceId;
+    await clearLicenseFails(aKey).catch(() => {});
     return res.status(200).json({
       pro: true, plan: "pro",
       sessionToken: issueSessionToken(lic),
       message: "Pro aktif di perangkat ini. Satu lisensi hanya untuk satu perangkat.",
     });
   } catch (e) {
-    return res.status(500).json({ pro: false, error: "Server lisensi bermasalah, coba lagi sebentar. (" + e.message + ")" });
+    return res.status(500).json({ pro: false, error: "Server lisensi bermasalah, coba lagi sebentar." });
   }
 };

@@ -46,6 +46,6 @@ module.exports = async (req, res) => {
     }
     return res.status(400).json({ ok: false, error: "Action tidak dikenal: create/reset/revoke/list." });
   } catch (e) {
-    return res.status(500).json({ ok: false, error: e.message });
+    return res.status(500).json({ ok: false, error: "Server bermasalah, coba lagi sebentar." });
   }
 };

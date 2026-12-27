@@ -49,7 +49,43 @@ async function ensureSchema() {
     ADD COLUMN IF NOT EXISTS note TEXT DEFAULT '',
     ADD COLUMN IF NOT EXISTS activated_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ`);
+  await sql(`CREATE TABLE IF NOT EXISTS license_attempts (
+    attempt_key TEXT PRIMARY KEY,
+    fails INT NOT NULL DEFAULT 0,
+    window_start TIMESTAMPTZ NOT NULL DEFAULT now(),
+    locked_until TIMESTAMPTZ)`);
   migrated = true;
+}
+
+// Rem tebak kode lisensi: kunci gabungan IP+perangkat (di-hash,
+// IP mentah tidak disimpan). 10 gagal/15 menit -> kunci 15 menit.
+function attemptKey(req, deviceId) {
+  const fwd = String((req.headers && (req.headers["x-forwarded-for"] || "")) || "");
+  const ip = (fwd.split(",")[0] || "").trim() || "unknown";
+  return sha256("senkumulti-attempt:" + ip + ":" + String(deviceId || ""));
+}
+async function licenseLocked(key) {
+  const rows = await sql(
+    `SELECT locked_until FROM license_attempts
+      WHERE attempt_key=$1 AND locked_until > now()`, [key]);
+  return rows.length > 0;
+}
+async function recordLicenseFail(key) {
+  await sql(
+    `INSERT INTO license_attempts (attempt_key, fails, window_start)
+     VALUES ($1, 1, now())
+     ON CONFLICT (attempt_key) DO UPDATE SET
+       fails = CASE WHEN license_attempts.window_start < now() - interval '15 minutes'
+                    THEN 1 ELSE license_attempts.fails + 1 END,
+       window_start = CASE WHEN license_attempts.window_start < now() - interval '15 minutes'
+                    THEN now() ELSE license_attempts.window_start END,
+       locked_until = CASE WHEN (CASE WHEN license_attempts.window_start < now() - interval '15 minutes'
+                    THEN 1 ELSE license_attempts.fails + 1 END) >= 10
+                    THEN now() + interval '15 minutes' ELSE license_attempts.locked_until END`,
+    [key]);
+}
+async function clearLicenseFails(key) {
+  await sql(`DELETE FROM license_attempts WHERE attempt_key=$1`, [key]);
 }
 
 const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -120,4 +156,5 @@ module.exports = {
   OWNER_CODE_HASH, sha256, normalizeCode, codeHash, isAdmin, sql,
   ensureSchema, generateCode, readBody, cors, hashEquals,
   issueSessionToken, verifySessionToken, bearerToken, randomToken,
+  attemptKey, licenseLocked, recordLicenseFail, clearLicenseFails,
 };

@@ -135,14 +135,14 @@ Belum terverifikasi di HP bos dengan akun Muse asli.
 
 ## v1.3.8 (2026-12-27)
 
-Update Aplikasi di Pengaturan: cek `https://senkumulti.vercel.app/version.json`,
+Update Aplikasi di Pengaturan: cek `https://multi.senkustudio.my.id/version.json`,
 unduh APK resmi dari server yang sama, verifikasi ukuran + SHA-256, lalu buka
 installer Android (izin "Install aplikasi tidak dikenal" sekali + Play Protect
 mungkin muncul — dijelaskan jujur di UI). Back dashboard: pertama modal
 "Yakin mau keluar?", kedua keluar; di panel lain back kembali ke Beranda.
 
 Deploy wajib menyertakan `version.json` + `SenkuMulti.apk` di root web
-(senkumulti.vercel.app/SenkuMulti.apk) — tanpa itu cek update gagal jujur.
+(multi.senkustudio.my.id/SenkuMulti.apk) — tanpa itu cek update gagal jujur.
 Setiap rilis baru: build APK, perbarui sha256/size/versionCode di version.json,
 deploy ketiganya bersama.
 
@@ -228,3 +228,34 @@ deploy ketiganya bersama.
 - `version.json` transisi tetap memakai URL APK domain lama supaya updater
   APK v1.5.6 ke bawah (yang hanya mengizinkan domain lama) tetap bisa
   mengunduh v1.5.7. APK v1.5.7 sendiri mengizinkan kedua domain resmi.
+
+## v1.5.8 (2026-12-28)
+- Semua panduan Muse Talk yang tampil ke pengguna memakai domain resmi
+  `https://multi.senkustudio.my.id` saja: teks panduan penghubungan,
+  tutorial di aplikasi, dan catatan update tidak lagi menampilkan domain
+  lama. Panduan menegaskan jangan memakai domain lain.
+- Tutorial Muse Talk dan teks panduan penghubungan kini punya tombol
+  ➖ Sembunyikan / ➕ Tampilkan; pilihan tutorial diingat, panduan tetap
+  bisa disalin saat tersembunyi dan tampil lagi saat panduan dibuka.
+- `version.json` catatan update bersih dari domain lama; URL APK internal
+  sementara tetap alias lama (tidak ditampilkan) supaya updater APK
+  v1.5.6 ke bawah, yang hanya mengizinkan host lama, tetap bisa naik ke
+  v1.5.8. Rilis berikutnya setelah pengguna di v1.5.7+ dapat memindah URL
+  APK internal ke domain resmi.
+
+## v1.5.9 (2026-12-28) — anti-bobol
+- APK: aset web terobfuscate (app.js stub decode, skrip slot SM1,
+  CSS minify inline), Java diobfuscate R8, allowBackup/debuggable mati.
+- Native menolak bridge (slot/lisensi/Talk/update) bila sertifikat
+  APK bukan sertifikat resmi Senku Studio (APK bongkar + tanda
+  tangan ulang ketahuan).
+- Pro lokal tanpa kode lisensi hasil aktivasi server tidak diakui
+  (edit localStorage tidak membuka Pro).
+- Server: rem tebak kode lisensi 10 gagal/15 menit per IP+perangkat,
+  pesan error server tidak membocorkan detail internal.
+- Password keystore diganti acak, disimpan privat di luar repo;
+  sertifikat tetap sama sehingga update tetap bisa dipasang.
+- Jujur: obfuscation menaikkan biaya bongkar, bukan mustahil dibongkar.
+  Pertahanan utama tetap lisensi + fitur Pro di server. Repo GitHub
+  masih publik — pertimbangkan jadikan privat agar sumber tidak
+  dibaca bebas.
