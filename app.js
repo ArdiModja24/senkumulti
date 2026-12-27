@@ -26,7 +26,8 @@ $$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.cla
 function applyPlan(){
  $("#planSelect").value=S.plan;
  $("#planLabel").textContent=S.plan==="free"?"FREE · 10 slot + Broadcast":S.plan==="pro"?"PRO · semua fitur kebuka":"PRO BOS · semua fitur kebuka";
- $("#slotTitle").textContent=slotLimit()+" Slot Muse";
+ $("#slotTitle").textContent=slotLimit()+" Slot Muse — tiap slot sesi Muse terpisah, login dibuka dari sesi Muse slot itu sendiri.";
+ $("#premiumTitle").textContent=S.plan==="free"?"Free User":"Premium User";
  $$(".panel").forEach(p=>{const tab=p.id.replace("tab-","");const locked=!isPro()&&PRO_TABS.includes(tab);
    p.classList.toggle("locked-panel",locked);
    let note=p.querySelector(".lock-note");
@@ -42,17 +43,23 @@ function dotClass(st){return st==="Aktif"||st==="Login"?"on":st==="Limit"?"limit
 function renderSlots(){
  const lim=slotLimit();let active=0;
  $("#slotGrid").innerHTML=S.slots.map((s,i)=>{const locked=i>=lim;if(!locked&&(s.status==="Aktif"||s.status==="Login"))active++;
+  const badge=s.status==="Aktif"||s.status==="Login"?"Aktif":s.status;
+  const bc=s.status==="Aktif"||s.status==="Login"?"":s.status==="Limit"?" limit":s.status==="Istirahat"?" rest":" off";
   return `<button class="slot ${i===S.selected?"selected":""} ${locked?"locked":""}" data-i="${i}">
-   <span class="dot ${dotClass(s.status)}"></span> <small>SLOT ${i+1}${locked?" · 🔒 PRO":""}</small>
-   <b>${esc(s.name)}</b><small>${esc(s.status)} · mana ${s.mana}%</small>
-   <span class="bar ${s.mana<25?"low":""}"><i style="width:${s.mana}%"></i></span></button>`}).join("");
+   <span class="avatar">${esc((s.name||"M")[0].toUpperCase())}</span>
+   <span class="meta"><b>${esc(s.name)}</b><small>Slot ${i+1}${locked?" · 🔒 PRO":""} · mana ${s.mana}%</small>
+   <span class="bar ${s.mana<25?"low":""}"><i style="width:${s.mana}%"></i></span></span>
+   <span class="badge${bc}">${locked?"Pro":esc(badge)}</span><span class="dots">⋮</span></button>`}).join("");
  $("#slotCount").textContent=active+" aktif / "+lim+" slot";
  $$(".slot").forEach(el=>el.onclick=()=>{const i=+el.dataset.i;
    if(i>=slotLimit()){alert("Slot 11–20 khusus Pro bos.");return}
    S.selected=i;save();renderSlots();fillDetail()});
  fillDetail();
 }
-function fillDetail(){const s=S.slots[S.selected];$("#detailTitle").textContent="Slot "+(S.selected+1)+" — "+s.name;
+function fillDetail(){const s=S.slots[S.selected];$("#detailTitle").textContent=s.name;
+ $("#detailAvatar").textContent=(s.name||"M")[0].toUpperCase();
+ const bd=$("#detailBadge");bd.textContent=s.status==="Aktif"||s.status==="Login"?"Aktif":s.status;
+ bd.style.background=s.status==="Limit"?"var(--danger)":s.status==="Istirahat"?"#92600a":s.status==="Belum login"?"#334155":"var(--green)";
  $("#detailName").value=s.name;$("#detailUrl").value=s.url;$("#detailStatus").value=s.status;$("#detailNote").value=s.note}
 $("#saveSlot").onclick=()=>{Object.assign(S.slots[S.selected],{name:$("#detailName").value||"Slot",url:$("#detailUrl").value.trim(),status:$("#detailStatus").value,note:$("#detailNote").value});save();renderSlots();renderMana()};
 $("#openSlot").onclick=()=>{const u=S.slots[S.selected].url||"https://muse.ai";window.open(u,"senkumulti-slot-"+S.selected,"noopener")};
@@ -133,3 +140,29 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 /* init */
 document.body.dataset.theme=S.theme;$("#themeSelect").value=S.theme;
 applyPlan();renderTalk();renderBroadcast();renderApprove();renderStock();
+
+/* redesign: splash, bottom nav, tambah akun */
+setTimeout(()=>$("#splash")?.classList.add("hide"),1400);
+function gotoTab(tab){
+  $$(".panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+tab));
+  $$(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
+  $$(".bottom-nav button").forEach(x=>x.classList.toggle("active",
+    x.dataset.goto===tab||(tab==="add"&&x.dataset.goto==="slots")||
+    (["talk","broadcast","approve","bank","stock"].includes(tab)&&x.dataset.goto==="more")));
+  window.scrollTo({top:0});
+}
+$$("[data-goto]").forEach(b=>b.onclick=()=>gotoTab(b.dataset.goto));
+$$(".tabs button").forEach(b=>b.addEventListener("click",()=>gotoTab(b.dataset.tab)));
+$("#addAccountBtn").onclick=()=>{renderAdd();gotoTab("add")};
+function renderAdd(){
+  $("#addGrid").innerHTML=S.slots.map((s,i)=>{
+    const locked=i>=slotLimit();
+    return `<button class="add-tile" data-add="${i}" ${locked?"disabled style='opacity:.45'":""}>
+      <span class="avatar">${esc((s.name||"M")[0].toUpperCase())}</span>
+      <b>${esc(s.name)}</b><br><small style="color:var(--muted)">Slot ${i+1}${locked?" · Pro":""}</small></button>`}).join("")
+    +`<button class="add-tile" data-goto="more"><span class="avatar">•••</span><b>Lainnya</b></button>`;
+  $$("#addGrid [data-add]").forEach(el=>el.onclick=()=>{
+    S.selected=+el.dataset.add;save();renderSlots();gotoTab("slots");
+    $("#slotDetail").scrollIntoView({behavior:"smooth"})});
+  $$("#addGrid [data-goto]").forEach(b=>b.onclick=()=>gotoTab(b.dataset.goto));
+}

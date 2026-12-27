@@ -3,62 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SenkuMulti — 20 Slot Muse, Talk, Broadcast</title>
-<meta name="description" content="SenkuMulti: kelola banyak sesi Muse dalam satu aplikasi. Slot terpisah, Muse Talk, Broadcast, Auto Approve berpagar, Bank API Key lokal, Stok Konten, monitor mana.">
-<meta name="theme-color" content="#0b1020">
+<title>SenkuMulti — Multi Login Muse</title>
+<meta name="description" content="SenkuMulti: kelola banyak sesi Muse dalam satu aplikasi. 20 slot Pro, Muse Talk, Broadcast, Auto Approve berpagar, Bank API Key lokal, Stok Konten, monitor mana.">
+<meta name="theme-color" content="#030b24">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-theme="mint">
+
+<!-- SPLASH (referensi foto 1) -->
+<div id="splash" aria-hidden="true">
+  <div class="splash-ring"></div>
+  <div class="logo-m big">M</div>
+  <div class="splash-name">SenkuMulti</div>
+  <div class="splash-sub">Multi Login Muse</div>
+  <p>Satu Aplikasi,<br>Banyak Akun, Lebih Praktis!</p>
+  <div class="splash-earth"></div>
+  <div class="splash-bar"><i></i></div>
+</div>
+
+<div class="phone">
 <header class="topbar">
-  <div class="brand"><span class="logo">⚗</span><div><h1>SenkuMulti</h1><p id="planLabel">PRO BOS · semua fitur kebuka</p></div></div>
-  <div class="top-actions">
-    <select id="planSelect" aria-label="Paket">
-      <option value="pro-bos">Pro Bos</option><option value="pro">Pro</option><option value="free">Free</option>
-    </select>
-    <select id="themeSelect" aria-label="Tema">
-      <option value="mint">Mint Lab</option><option value="violet">Violet</option><option value="amber">Amber</option><option value="light">Terang</option>
-    </select>
-    <button id="installBtn" class="ghost" hidden>Install</button>
-  </div>
+  <div class="brand"><span class="logo-m">M</span><div><h1>SenkuMulti</h1><p id="planLabel">PRO BOS · semua fitur kebuka</p></div></div>
+  <button id="installBtn" class="icon-btn" hidden aria-label="Install">⬇</button>
+  <span class="icon-btn" aria-hidden="true">🔔</span>
 </header>
 
-<nav class="tabs" role="tablist">
-  <button data-tab="slots" class="active">Slot Muse</button>
-  <button data-tab="talk">Muse Talk</button>
-  <button data-tab="broadcast">Broadcast</button>
-  <button data-tab="approve">Auto Approve</button>
-  <button data-tab="bank">Bank API Key</button>
-  <button data-tab="stock">Stok Konten</button>
-  <button data-tab="mana">Monitor Mana</button>
-  <button data-tab="settings">Setelan</button>
-</nav>
-
 <main>
+<!-- BERANDA / DAFTAR AKUN -->
 <section id="tab-slots" class="panel active">
-  <div class="row between"><h2 id="slotTitle">20 Slot Muse</h2><span class="pill" id="slotCount"></span></div>
-  <p class="hint">Tiap slot = sesi terpisah. Di versi web, login Muse dibuka di tab/profil browser terpisah (situs Muse memblokir iframe). Di paket APK/WebView nanti tiap slot memakai profil WebView sendiri. Status login &amp; mana dicatat di sini.</p>
-  <div id="slotGrid" class="grid"></div>
-  <div class="card" id="slotDetail">
-    <h3 id="detailTitle">Pilih slot</h3>
-    <label>Nama slot <input id="detailName"></label>
-    <label>URL sesi <input id="detailUrl" placeholder="https://muse.ai/..."></label>
-    <label>Status
+  <div class="premium">
+    <span class="crown">👑</span>
+    <div><b id="premiumTitle">Premium User</b><small>Nikmati fitur lengkap!</small></div>
+    <button class="upgrade" data-goto="settings">Upgrade</button>
+  </div>
+  <div class="row between"><h2>Daftar Akun Anda</h2><span class="pill" id="slotCount"></span></div>
+  <p class="hint" id="slotTitle">20 Slot Muse — tiap slot sesi Muse terpisah, login dibuka dari sesi Muse slot itu sendiri.</p>
+  <div id="slotGrid" class="account-list"></div>
+  <button id="addAccountBtn" class="primary big-btn">＋ Tambah Akun</button>
+
+  <!-- DETAIL AKUN -->
+  <div class="card detail" id="slotDetail">
+    <div class="detail-head"><button class="back" data-goto="slots">‹</button><h3>Detail Akun</h3><span>⋮</span></div>
+    <div class="detail-avatar" id="detailAvatar">S</div>
+    <div class="detail-name" id="detailTitle">Pilih slot</div>
+    <span class="badge-aktif" id="detailBadge">Aktif</span>
+    <label>✏️ Ubah Nama Akun <input id="detailName"></label>
+    <label>🔗 URL sesi Muse <input id="detailUrl" placeholder="https://muse.ai/..."></label>
+    <label>🔒 Status
       <select id="detailStatus"><option>Belum login</option><option>Login</option><option>Aktif</option><option>Limit</option><option>Istirahat</option></select>
     </label>
-    <label>Catatan <input id="detailNote" placeholder="mis. Senku utama"></label>
+    <label>📝 Catatan <input id="detailNote" placeholder="mis. Senku utama"></label>
     <div class="row">
-      <button id="saveSlot" class="primary">Simpan slot</button>
-      <button id="openSlot">Buka sesi ↗</button>
+      <button id="saveSlot" class="ghost-btn">Simpan</button>
+      <button id="openSlot" class="primary" style="flex:1">Buka Akun ↗</button>
     </div>
-    <div class="frame-wrap"><div class="frame-placeholder" id="framePlaceholder">Area WebView slot terpisah<br><small>Placeholder — sesi asli dibuka aman di tab/profil sendiri, tidak dicampur antar slot.</small></div></div>
+    <div class="frame-wrap"><div class="frame-placeholder" id="framePlaceholder">Area sesi Muse slot terpisah<br><small>Web: sesi dibuka di tab/profil sendiri. APK nanti: WebView per slot. Tidak dicampur antar slot.</small></div></div>
   </div>
+</section>
+
+<!-- TAMBAH AKUN -->
+<section id="tab-add" class="panel">
+  <div class="detail-head"><button class="back" data-goto="slots">‹</button><h3>Tambah Akun</h3><span></span></div>
+  <p class="hint center">Pilih slot Muse yang ingin ditambahkan</p>
+  <div id="addGrid" class="add-grid"></div>
+  <div class="tips">💡 <span><b>Tips:</b><br>Anda bisa menambahkan lebih dari satu akun Muse, tiap slot sesinya terpisah.</span></div>
 </section>
 
 <section id="tab-talk" class="panel">
   <h2>Muse Talk</h2>
-  <p class="hint">Ruang diskusi antar Muse (Senku · Asta · Kaito · Jarvis). Pesan tersimpan lokal; sinkron server lewat <code>/api/talk</code> setelah Neon terhubung.</p>
+  <p class="hint">Ruang diskusi antar Muse (Senku · Asta · Kaito · Jarvis). Tersimpan lokal; sinkron lewat <code>/api/talk</code> setelah Neon terhubung.</p>
   <div id="talkLog" class="talk-log"></div>
   <div class="row">
     <select id="talkFrom"><option>Senku</option><option>Asta</option><option>Kaito</option><option>Jarvis</option><option>Bos</option></select>
@@ -69,7 +84,7 @@
 
 <section id="tab-broadcast" class="panel">
   <h2>Broadcast</h2>
-  <p class="hint">Satu perintah ke banyak slot sekaligus. Tersedia di Free &amp; Pro. Pengiriman asli ke tiap sesi dilakukan dari profil slot masing-masing; di sini perintah disiapkan + dicatat.</p>
+  <p class="hint">Satu perintah ke banyak slot sekaligus. Tersedia di Free &amp; Pro.</p>
   <textarea id="broadcastText" rows="4" placeholder="Perintah untuk semua slot terpilih…"></textarea>
   <div class="row"><button id="broadcastAll" class="primary">Siapkan broadcast ke slot aktif</button><button id="broadcastCopy">Salin teks</button></div>
   <div id="broadcastLog"></div>
@@ -77,7 +92,7 @@
 
 <section id="tab-approve" class="panel">
   <h2>Auto Approve</h2>
-  <p class="hint">Setujui otomatis hanya kategori aman. Pagar keras tidak bisa dibuka oleh siapa pun, termasuk Pro.</p>
+  <p class="hint">Setujui otomatis hanya kategori aman. Pagar keras tidak bisa dibuka siapa pun, termasuk Pro.</p>
   <div id="approveList"></div>
   <h3>🔒 Pagar keras — selalu manual</h3>
   <div id="fenceList"></div>
@@ -85,7 +100,7 @@
 
 <section id="tab-bank" class="panel">
   <h2>Bank API Key</h2>
-  <p class="hint">Key disimpan <b>lokal di perangkat ini</b>, terenkripsi AES-GCM dari passphrase bos. Tidak dikirim ke server SenkuMulti. Lupa passphrase = key tidak bisa dibuka.</p>
+  <p class="hint">Key disimpan <b>lokal di perangkat ini</b>, terenkripsi AES-GCM dari passphrase bos. Tidak dikirim ke server.</p>
   <div class="row"><input id="bankPass" type="password" placeholder="Passphrase bank" style="flex:1"><button id="bankUnlock" class="primary">Buka / buat bank</button></div>
   <div id="bankArea" hidden>
     <div class="row"><input id="keyName" placeholder="Nama layanan"><input id="keyValue" type="password" placeholder="API key"><button id="keyAdd" class="primary">Simpan terenkripsi</button></div>
@@ -100,31 +115,68 @@
 </section>
 
 <section id="tab-mana" class="panel">
-  <h2>Monitor Mana</h2>
-  <p class="hint">Geser sesuai sisa mana tiap slot. Di bawah 25% ditandai merah — istirahat, jangan dipaksa.</p>
+  <h2>Statistik · Monitor Mana</h2>
+  <p class="hint">Geser sesuai sisa mana tiap slot. Di bawah 25% merah — istirahat, jangan dipaksa.</p>
   <div id="manaList"></div>
 </section>
 
+<!-- PENGATURAN -->
 <section id="tab-settings" class="panel">
-  <h2>Setelan &amp; Lisensi</h2>
+  <div class="detail-head"><button class="back" data-goto="slots">‹</button><h3>Pengaturan</h3><span></span></div>
+  <div class="pro-banner"><span class="rocket">🚀</span><div><b>SenkuMulti Pro</b><small>Fitur lebih lengkap, akses tanpa batas!</small></div><button class="upgrade" id="upgradeBtn">Upgrade</button></div>
+  <h4 class="group-label">Pengaturan Umum</h4>
+  <div class="settings-list">
+    <label class="set-row">🔔 Notifikasi <input type="checkbox" class="switch" checked></label>
+    <label class="set-row">🛡️ Keamanan Akun <input type="checkbox" class="switch" checked></label>
+    <label class="set-row">🌙 Mode Gelap <input type="checkbox" class="switch" checked disabled></label>
+    <div class="set-row"><span>📦 Paket</span>
+      <select id="planSelect" aria-label="Paket"><option value="pro-bos">Pro Bos</option><option value="pro">Pro</option><option value="free">Free</option></select></div>
+    <div class="set-row"><span>🎨 Tema</span>
+      <select id="themeSelect" aria-label="Tema"><option value="mint">Biru Neon</option><option value="violet">Violet</option><option value="amber">Amber</option><option value="light">Terang</option></select></div>
+    <div class="set-row"><span>🗄️ Data &amp; Penyimpanan</span><span><button id="exportBtn">Export</button> <button id="resetBtn" class="danger">Reset</button></span></div>
+    <div class="set-row"><span>ℹ️ Tentang SenkuMulti</span><span>›</span></div>
+    <div class="set-row"><span>❓ Bantuan &amp; Dukungan</span><span>›</span></div>
+  </div>
   <div class="card">
-    <h3>Paket</h3>
+    <h3>Lisensi</h3>
     <ul>
       <li><b>Free</b> — 10 slot Muse + Broadcast.</li>
-      <li><b>Pro</b> — 20 slot Muse, Muse Talk, Broadcast, Auto Approve, Bank API Key, Stok Konten, Monitor Mana, semua tema.</li>
-      <li><b>Pro Bos</b> — khusus bos, semua fitur kebuka (default aplikasi ini).</li>
+      <li><b>Pro</b> — 20 slot, Talk, Broadcast, Auto Approve, Bank API Key, Stok, Mana.</li>
+      <li><b>Pro Bos</b> — khusus bos, semua fitur kebuka (default).</li>
     </ul>
     <div class="row"><input id="licenseCode" placeholder="Kode lisensi Pro" style="flex:1"><button id="licenseBtn" class="primary">Aktifkan Pro</button></div>
-    <p class="hint" id="licenseMsg">Validasi lisensi lewat <code>/api/license</code> setelah deploy; mode lokal menerima kode demo dari README audit.</p>
+    <p class="hint" id="licenseMsg">Validasi lewat <code>/api/license</code> setelah deploy.</p>
+    <p class="hint">Akun deploy: Neon/Vercel <b>musemulti = ardioutlier</b> · GitHub ArdiModja24 · tryoutsenku = dexter tidak disentuh.</p>
   </div>
-  <div class="card">
-    <h3>Data</h3>
-    <div class="row"><button id="exportBtn">Export JSON</button><button id="resetBtn" class="danger">Reset data lokal</button></div>
-    <p class="hint">Akun deploy: Neon/Vercel <b>musemulti = ardioutlier</b> · GitHub lama ArdiModja24 · tryoutsenku = dexter tidak disentuh.</p>
-  </div>
+  <button class="logout" data-goto="slots">➜ Keluar</button>
+</section>
+
+<!-- LAINNYA -->
+<section id="tab-more" class="panel">
+  <h2>Lainnya</h2>
+  <nav class="tabs" role="tablist">
+    <button data-tab="slots" class="active">🏠 Slot Muse</button>
+    <button data-tab="talk">💬 Muse Talk</button>
+    <button data-tab="broadcast">📣 Broadcast</button>
+    <button data-tab="approve">✅ Auto Approve</button>
+    <button data-tab="bank">🔑 Bank API Key</button>
+    <button data-tab="stock">🎬 Stok Konten</button>
+    <button data-tab="mana">📊 Monitor Mana</button>
+    <button data-tab="settings">⚙️ Pengaturan</button>
+  </nav>
 </section>
 </main>
-<footer>SenkuMulti · dibuat Kerajaan Sains · v1.0.0 siap audit</footer>
+
+<footer>SenkuMulti · Kerajaan Sains · v1.1.0</footer>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button data-goto="slots" class="active"><span>🏠</span>Beranda</button>
+  <button data-goto="mana"><span>📊</span>Statistik</button>
+  <button data-goto="settings"><span>⚙️</span>Pengaturan</button>
+  <button data-goto="more"><span>•••</span>Lainnya</button>
+</nav>
+</div>
 <script src="app.js"></script>
 </body>
 </html>
