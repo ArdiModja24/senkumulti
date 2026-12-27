@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SenkuMulti — Multi Login Muse</title>
-<meta name="description" content="SenkuMulti: kelola banyak sesi Muse dalam satu aplikasi. 20 slot Pro, Muse Talk, Broadcast, Auto Approve berpagar, Bank API Key lokal untuk menyimpan key, Monitor Token otomatis dari halaman Muse slot.">
+<meta name="description" content="SenkuMulti: kelola banyak sesi Muse dalam satu aplikasi. 20 slot Pro, Muse Talk, Broadcast, Bank API Key lokal untuk menyimpan key, Monitor Token otomatis dari halaman Muse slot.">
 <meta name="theme-color" content="#03201a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -90,7 +90,7 @@
   <div class="detail-head"><button class="back" data-goto="slots">‹</button><h3>Tambah Akun</h3><span></span></div>
   <h2 class="center" style="font-size:23px">Pilih Platform</h2>
   <p class="hint center">Tambahkan akun Muse dari slot favoritmu</p>
-  <div class="podium" aria-hidden="true"><span class="podium-icons">💬 📣 🔑 ✅ 📊</span><span class="podium-base"></span></div>
+  <div class="podium" aria-hidden="true"><span class="podium-icons">💬 📣 🔑 📊</span><span class="podium-base"></span></div>
   <div id="addGrid" class="add-grid"></div>
   <div class="tips">💡 <span><b>Tips:</b><br>Anda bisa menambahkan lebih dari satu akun Muse, tiap slot sesinya terpisah.</span></div>
 </section>
@@ -139,14 +139,6 @@
   <textarea id="broadcastText" rows="4" placeholder="Perintah untuk semua slot terpilih…"></textarea>
   <div class="row"><button id="broadcastAll" class="primary">Siapkan broadcast ke slot aktif</button><button id="broadcastCopy">Salin teks</button></div>
   <div id="broadcastLog"></div>
-</section>
-
-<section id="tab-approve" class="panel">
-  <h2>Auto Approve</h2>
-  <p class="hint">Setujui otomatis hanya kategori aman. Pagar keras tidak bisa dibuka siapa pun, termasuk Pro.</p>
-  <div id="approveList"></div>
-  <h3>🔒 Pagar keras — selalu manual</h3>
-  <div id="fenceList"></div>
 </section>
 
 <section id="tab-bank" class="panel">
@@ -210,7 +202,7 @@
     <h3>Lisensi</h3>
     <ul>
       <li><b>Free</b> — 10 slot Muse + Broadcast.</li>
-      <li><b>Pro</b> — 20 slot, Talk, Broadcast, Auto Approve, Bank API Key (hanya simpan key lokal), Monitor Token. Aktif hanya dengan kode lisensi.</li>
+      <li><b>Pro</b> — 20 slot, Talk, Broadcast, Bank API Key (hanya simpan key lokal), Monitor Token. Aktif hanya dengan kode lisensi.</li>
     </ul>
     <div class="row"><input id="licenseCode" placeholder="Kode lisensi Pro" style="flex:1" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="licenseBtn" class="primary">Aktifkan Pro</button></div>
     <p class="hint" id="licenseMsg">Masukkan kode lisensi untuk mengaktifkan Pro.</p>
@@ -218,7 +210,7 @@
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.5.3</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.5.4</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
   </div>
@@ -232,20 +224,19 @@
     <button data-tab="slots" class="active">🏠 Slot Muse</button>
     <button data-tab="talk">💬 Muse Talk</button>
     <button data-tab="broadcast">📣 Broadcast</button>
-    <button data-tab="approve">✅ Auto Approve</button>
     <button data-tab="bank">🔑 Bank API Key</button>
     <button data-tab="mana">📊 Monitor Token</button>
   </nav>
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.5.3</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.5.4</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
   <button data-goto="slots" class="active"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/><circle cx="12" cy="8.6" r="1" fill="currentColor" stroke="none"/></svg>Beranda</button>
   <button data-goto="mana"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-6"/><path d="M12 20V7"/><path d="M17 20v-9"/><path d="m6 10 4.5-3.5L14 9l4-4.5"/><circle cx="18" cy="4.5" r="1.1" fill="currentColor" stroke="none"/></svg>Statistik</button>
-  <button data-goto="approve"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6Z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/></svg>Keamanan</button>
+  <button data-goto="bank"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6Z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/></svg>Keamanan</button>
   <button data-goto="settings"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.6M12 17.9v2.6M3.5 12h2.6M17.9 12h2.6M6 6l1.8 1.8M16.2 16.2 18 18M18 6l-1.8 1.8M7.8 16.2 6 18"/><circle cx="12" cy="12" r="6.4" stroke-dasharray="2.5 3.4"/></svg>Pengaturan</button>
 </nav>
 </div>

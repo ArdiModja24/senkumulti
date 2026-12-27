@@ -1,20 +1,19 @@
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY="senkumulti_v1";
-const PRO_TABS=["talk","approve","bank","mana"];
-const FENCE=["Pembayaran / checkout","Hapus data / file","Password & kode OTP","Transfer crystal / uang","Login akun baru","Ubah aturan keamanan"];
-const APPROVE_CATS=["Baca file & catatan","Cari web / riset","Buat draft teks","Render gambar","Jalankan tes lokal","Kirim pesan grup Kerajaan Sains"];
+const PRO_TABS=["talk","bank","mana"];
 function emptySlot(i){return{name:"Slot "+(i+1),url:"",status:"Belum login",note:"",mana:100,bonus:100,usageKnown:false,bonusKnown:false,bonusLabel:"",weeklyUsed:null,usageResetAt:0,usageResetLabel:"",usageUpdatedAt:0,usageSource:"",avatar:"",nameSource:"",avatarSource:"",detectedName:"",avatarDetectVersion:0}}
 function defaults(){return{
  plan:"free",theme:"mint",selected:0,cleanV133:true,
  slots:Array.from({length:20},(_,i)=>emptySlot(i)),
  talk:[],
- broadcast:[],approve:Object.fromEntries(APPROVE_CATS.map(c=>[c,false])),
+ broadcast:[],
  bank:{salt:null,items:[]}
 }}
 let S; try{S=JSON.parse(localStorage.getItem(KEY))||defaults()}catch{S=defaults()}
 if(!S.slots||S.slots.length!==20)S=defaults();
-delete S.stock; 
+delete S.stock; delete S.approve;
+
 /* v1.3.4: bersihkan data contoh lama (akun bawaan + pesan Talk bawaan)
    dari install lama, tanpa menghapus slot yang sudah diisi pengguna (ada URL). */
 if(!S.cleanV133){
@@ -452,13 +451,6 @@ $("#broadcastAll").onclick=()=>{const t=$("#broadcastText").value.trim();if(!t)r
  alert("Broadcast disiapkan untuk "+targets+" slot aktif. Tempel perintah ini di tiap sesi slot (sesi terpisah, tidak dicampur).")};
 $("#broadcastCopy").onclick=()=>navigator.clipboard?.writeText($("#broadcastText").value);
 
-/* auto approve */
-function renderApprove(){
- $("#approveList").innerHTML=APPROVE_CATS.map(c=>`<div class="approve-item"><span>${esc(c)}</span><label><input type="checkbox" data-cat="${esc(c)}" ${S.approve[c]?"checked":""}> auto</label></div>`).join("");
- $$("#approveList input").forEach(i=>i.onchange=()=>{S.approve[i.dataset.cat]=i.checked;save()});
- $("#fenceList").innerHTML=FENCE.map(f=>`<div class="approve-item fence"><span>🔒 ${esc(f)}</span><b>SELALU MANUAL</b></div>`).join("");
-}
-
 /* Bank API Key: AES-GCM, password -> PBKDF2.
    Password diverifikasi sungguhan sebelum bank dibuka. Bank lama yang
    belum punya penanda verifikasi dicek dari key pertamanya; bila benar,
@@ -820,7 +812,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 
 /* init */
 document.body.dataset.theme=S.theme;$("#themeSelect").value=S.theme;
-applyPlan();renderTalk();renderBroadcast();renderApprove();
+applyPlan();renderTalk();renderBroadcast();
 
 /* redesign: splash, bottom nav, tambah akun */
 setTimeout(()=>$("#splash")?.classList.add("hide"),1400);
@@ -829,7 +821,7 @@ function gotoTab(tab){
   $$(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
   $$(".bottom-nav button").forEach(x=>x.classList.toggle("active",
     x.dataset.goto===tab||(tab==="add"&&x.dataset.goto==="slots")||
-    (["talk","broadcast","bank","more"].includes(tab)&&x.dataset.goto==="approve")));
+    (["talk","broadcast","bank","more"].includes(tab)&&x.dataset.goto==="bank")));
   window.scrollTo({top:0});
   if(tab==="talk")loadTalk(true);
 }
@@ -893,7 +885,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.5.3",APP_VERSION_CODE=153;
+const APP_VERSION="1.5.4",APP_VERSION_CODE=154;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){
