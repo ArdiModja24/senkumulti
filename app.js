@@ -1,0 +1,135 @@
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY="senkumulti_v1";
+const PRO_TABS=["talk","approve","bank","stock","mana"];
+const FENCE=["Pembayaran / checkout","Hapus data / file","Password & kode OTP","Transfer crystal / uang","Login akun baru","Ubah aturan keamanan"];
+const APPROVE_CATS=["Baca file & catatan","Cari web / riset","Buat draft teks","Render gambar","Jalankan tes lokal","Kirim pesan grup Kerajaan Sains"];
+const COLS=["Ide","Produksi","Menunggu Approval","Siap Tayang","Tayang"];
+const NAMES=["Senku","Asta","Kaito","Jarvis"];
+function defaults(){return{
+ plan:"pro-bos",theme:"mint",selected:0,
+ slots:Array.from({length:20},(_,i)=>({name:i<4?NAMES[i]:"Slot "+(i+1),url:"",status:i<4?"Aktif":"Belum login",note:i===0?"Muse utama bos":"",mana:i===0?20:i<4?50:100,bonus:i===0?99:100})),
+ talk:[{from:"Senku",text:"Muse Talk siap. Asta, Kaito, Jarvis — diskusi di sini ya!",at:Date.now()}],
+ broadcast:[],approve:Object.fromEntries(APPROVE_CATS.map(c=>[c,false])),
+ bank:{salt:null,items:[]},
+ stock:[{title:"Motolohuta — stok siap tayang",col:3},{title:"Pohulata — caption + paket stok",col:1},{title:"Episode urban berikutnya",col:0}]
+}}
+let S; try{S=JSON.parse(localStorage.getItem(KEY))||defaults()}catch{S=defaults()}
+if(!S.slots||S.slots.length!==20)S=defaults();
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const isPro=()=>S.plan!=="free";
+const slotLimit=()=>isPro()?20:10;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* tabs + gating */
+$$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.classList.toggle("active",x===b));$$(".panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+b.dataset.tab))});
+function applyPlan(){
+ $("#planSelect").value=S.plan;
+ $("#planLabel").textContent=S.plan==="free"?"FREE · 10 slot + Broadcast":S.plan==="pro"?"PRO · semua fitur kebuka":"PRO BOS · semua fitur kebuka";
+ $("#slotTitle").textContent=slotLimit()+" Slot Muse";
+ $$(".panel").forEach(p=>{const tab=p.id.replace("tab-","");const locked=!isPro()&&PRO_TABS.includes(tab);
+   p.classList.toggle("locked-panel",locked);
+   let note=p.querySelector(".lock-note");
+   if(locked&&!note){note=document.createElement("div");note.className="lock-note";note.textContent="🔒 Fitur Pro — aktifkan Pro untuk membuka.";p.prepend(note)}
+   if(!locked&&note)note.remove();});
+ renderSlots();renderMana();
+}
+$("#planSelect").onchange=e=>{S.plan=e.target.value;save();applyPlan()};
+$("#themeSelect").onchange=e=>{S.theme=e.target.value;document.body.dataset.theme=S.theme;save()};
+
+/* slots */
+function dotClass(st){return st==="Aktif"||st==="Login"?"on":st==="Limit"?"limit":st==="Istirahat"?"rest":""}
+function renderSlots(){
+ const lim=slotLimit();let active=0;
+ $("#slotGrid").innerHTML=S.slots.map((s,i)=>{const locked=i>=lim;if(!locked&&(s.status==="Aktif"||s.status==="Login"))active++;
+  return `<button class="slot ${i===S.selected?"selected":""} ${locked?"locked":""}" data-i="${i}">
+   <span class="dot ${dotClass(s.status)}"></span> <small>SLOT ${i+1}${locked?" · 🔒 PRO":""}</small>
+   <b>${esc(s.name)}</b><small>${esc(s.status)} · mana ${s.mana}%</small>
+   <span class="bar ${s.mana<25?"low":""}"><i style="width:${s.mana}%"></i></span></button>`}).join("");
+ $("#slotCount").textContent=active+" aktif / "+lim+" slot";
+ $$(".slot").forEach(el=>el.onclick=()=>{const i=+el.dataset.i;
+   if(i>=slotLimit()){alert("Slot 11–20 khusus Pro bos.");return}
+   S.selected=i;save();renderSlots();fillDetail()});
+ fillDetail();
+}
+function fillDetail(){const s=S.slots[S.selected];$("#detailTitle").textContent="Slot "+(S.selected+1)+" — "+s.name;
+ $("#detailName").value=s.name;$("#detailUrl").value=s.url;$("#detailStatus").value=s.status;$("#detailNote").value=s.note}
+$("#saveSlot").onclick=()=>{Object.assign(S.slots[S.selected],{name:$("#detailName").value||"Slot",url:$("#detailUrl").value.trim(),status:$("#detailStatus").value,note:$("#detailNote").value});save();renderSlots();renderMana()};
+$("#openSlot").onclick=()=>{const u=S.slots[S.selected].url||"https://muse.ai";window.open(u,"senkumulti-slot-"+S.selected,"noopener")};
+
+/* talk */
+function renderTalk(){$("#talkLog").innerHTML=S.talk.map(m=>`<div class="msg"><b>${esc(m.from)}</b> ${esc(m.text)}<small>${new Date(m.at).toLocaleString("id-ID")}</small></div>`).join("");$("#talkLog").scrollTop=1e9}
+$("#talkSend").onclick=async()=>{const t=$("#talkInput").value.trim();if(!t)return;
+ const m={from:$("#talkFrom").value,text:t,at:Date.now()};S.talk.push(m);$("#talkInput").value="";save();renderTalk();
+ try{await fetch("/api/talk",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(m)})}catch{}};
+$("#talkInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("#talkSend").click()});
+
+/* broadcast */
+function renderBroadcast(){$("#broadcastLog").innerHTML=S.broadcast.slice().reverse().map(b=>`<div class="log-item"><span>📣 ${esc(b.text)}</span><small>${b.targets} slot · ${new Date(b.at).toLocaleString("id-ID")}</small></div>`).join("")}
+$("#broadcastAll").onclick=()=>{const t=$("#broadcastText").value.trim();if(!t)return alert("Tulis perintah dulu bos.");
+ const targets=S.slots.slice(0,slotLimit()).filter(s=>s.status==="Aktif"||s.status==="Login").length;
+ S.broadcast.push({text:t,targets,at:Date.now()});save();renderBroadcast();
+ alert("Broadcast disiapkan untuk "+targets+" slot aktif. Tempel perintah ini di tiap sesi slot (sesi terpisah, tidak dicampur).")};
+$("#broadcastCopy").onclick=()=>navigator.clipboard?.writeText($("#broadcastText").value);
+
+/* auto approve */
+function renderApprove(){
+ $("#approveList").innerHTML=APPROVE_CATS.map(c=>`<div class="approve-item"><span>${esc(c)}</span><label><input type="checkbox" data-cat="${esc(c)}" ${S.approve[c]?"checked":""}> auto</label></div>`).join("");
+ $$("#approveList input").forEach(i=>i.onchange=()=>{S.approve[i.dataset.cat]=i.checked;save()});
+ $("#fenceList").innerHTML=FENCE.map(f=>`<div class="approve-item fence"><span>🔒 ${esc(f)}</span><b>SELALU MANUAL</b></div>`).join("");
+}
+
+/* bank api key: AES-GCM, passphrase -> PBKDF2 */
+let bankKey=null;
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pass,salt){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+$("#bankUnlock").onclick=async()=>{const pass=$("#bankPass").value;if(pass.length<6)return alert("Passphrase minimal 6 karakter bos.");
+ if(!S.bank.salt){S.bank.salt=b64(crypto.getRandomValues(new Uint8Array(16)));save()}
+ bankKey=await derive(pass,unb64(S.bank.salt));$("#bankArea").hidden=false;renderKeys()};
+$("#keyAdd").onclick=async()=>{if(!bankKey)return;const name=$("#keyName").value.trim(),val=$("#keyValue").value.trim();
+ if(!name||!val)return alert("Nama + key wajib diisi.");
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},bankKey,new TextEncoder().encode(val));
+ S.bank.items.push({name,iv:b64(iv),ct:b64(ct)});$("#keyValue").value="";save();renderKeys()};
+function renderKeys(){$("#keyList").innerHTML=S.bank.items.map((k,i)=>`<div class="key-item"><span>🔑 ${esc(k.name)}</span><span><button data-show="${i}">Lihat</button> <button data-del="${i}">Hapus</button></span></div>`).join("")||'<p class="hint">Belum ada key.</p>';
+ $$("#keyList [data-show]").forEach(b=>b.onclick=async()=>{const k=S.bank.items[+b.dataset.show];
+   try{const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(k.iv)},bankKey,unb64(k.ct));
+   prompt(k.name+" (salin manual):",new TextDecoder().decode(pt))}catch{alert("Passphrase salah bos.")}});
+ $$("#keyList [data-del]").forEach(b=>b.onclick=()=>{if(confirm("Hapus key ini?")){S.bank.items.splice(+b.dataset.del,1);save();renderKeys()}})}
+
+/* stock board */
+function renderStock(){$("#stockBoard").innerHTML=COLS.map((c,ci)=>`<div class="col"><h4>${c}</h4>${
+ S.stock.map((it,i)=>it.col===ci?`<div class="stock-item">${esc(it.title)}<div class="row">
+  ${ci>0?`<button data-move="${i}:-1">←</button>`:""}${ci<4?`<button data-move="${i}:1">→</button>`:""}
+  <button data-sdel="${i}">Hapus</button></div></div>`:"").join("")}</div>`).join("");
+ $$("#stockBoard [data-move]").forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.move.split(":").map(Number);S.stock[i].col=Math.min(4,Math.max(0,S.stock[i].col+d));save();renderStock()});
+ $$("#stockBoard [data-sdel]").forEach(b=>b.onclick=()=>{S.stock.splice(+b.dataset.sdel,1);save();renderStock()})}
+$("#stockAdd").onclick=()=>{const t=$("#stockTitle").value.trim();if(!t)return;S.stock.push({title:t,col:0});$("#stockTitle").value="";save();renderStock()};
+
+/* mana */
+function renderMana(){$("#manaList").innerHTML=S.slots.slice(0,slotLimit()).map((s,i)=>`<div class="mana-item">
+ <span><b>${esc(s.name)}</b> <small>slot ${i+1}</small></span>
+ <span>Mingguan <input type="range" min="0" max="100" value="${s.mana}" data-mana="${i}"> <b>${s.mana}%</b>${s.mana<25?' <span style="color:var(--danger)">⚠ istirahat</span>':""}</span>
+ <span>Bonus <input type="range" min="0" max="100" value="${s.bonus}" data-bonus="${i}"> <b>${s.bonus}%</b></span></div>`).join("");
+ $$("#manaList [data-mana]").forEach(r=>r.oninput=()=>{S.slots[+r.dataset.mana].mana=+r.value;save();renderMana();renderSlots()});
+ $$("#manaList [data-bonus]").forEach(r=>r.oninput=()=>{S.slots[+r.dataset.bonus].bonus=+r.value;save();renderMana()})}
+
+/* settings */
+$("#licenseBtn").onclick=async()=>{const code=$("#licenseCode").value.trim();if(!code)return;
+ let ok=false;try{const r=await fetch("/api/license",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code})});ok=r.ok&&(await r.json()).pro}catch{}
+ if(!ok&&code==="SENKU-PRO-DEMO")ok=true;
+ if(ok){S.plan="pro";save();applyPlan();$("#licenseMsg").textContent="✅ Pro aktif."}
+ else $("#licenseMsg").textContent="❌ Kode tidak dikenal."};
+$("#exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="senkumulti-export.json";a.click()};
+$("#resetBtn").onclick=()=>{if(confirm("Reset semua data lokal SenkuMulti?")){localStorage.removeItem(KEY);location.reload()}};
+
+/* pwa */
+let deferred;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("#installBtn").hidden=false});
+$("#installBtn").onclick=()=>deferred?.prompt();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* init */
+document.body.dataset.theme=S.theme;$("#themeSelect").value=S.theme;
+applyPlan();renderTalk();renderBroadcast();renderApprove();renderStock();
