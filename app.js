@@ -295,3 +295,116 @@ $("#avatarInput").onchange=e=>{
  img.onerror=()=>{URL.revokeObjectURL(url);alert("Foto tidak bisa dibaca, coba foto lain.")};
  img.src=url;
 };
+
+/* ===== v1.3.8: Update Aplikasi dari dalam aplikasi =====
+   Cek versi ke server resmi (version.json). Di APK pengecekan, unduhan,
+   verifikasi SHA-256, dan membuka installer ditangani sisi Android
+   (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
+   unduh APK resmi untuk dipasang manual di Android. */
+const APP_VERSION="1.3.8",APP_VERSION_CODE=138;
+let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
+const isApk=()=>!!(window.Android&&Android.checkForUpdate);
+function installedVersion(){
+  try{
+    if(window.Android&&Android.getVersion){
+      const [name,code]=String(Android.getVersion()).split("|");
+      if(name)return{name,code:+code||APP_VERSION_CODE};
+    }
+  }catch{}
+  return{name:APP_VERSION,code:APP_VERSION_CODE};
+}
+function setUpdateMsg(html){const el=$("#updateMsg");if(el)el.innerHTML=html}
+function setUpdateBar(pct){
+  const bar=$("#updateBar"),fill=$("#updateBarFill");
+  if(!bar||!fill)return;
+  if(pct==null){bar.hidden=true;fill.style.width="0";return}
+  bar.hidden=false;fill.style.width=Math.max(0,Math.min(100,pct))+"%";
+}
+(function initUpdate(){
+  const v=installedVersion();
+  const el=$("#appVersion");if(el)el.textContent="v"+v.name;
+})();
+window.onUpdateCheck=(status,version,notes)=>{
+  const btn=$("#updateBtn");if(btn)btn.disabled=false;
+  const cur=installedVersion();
+  if(status==="available"){
+    updateAvailable={versionName:version};
+    if(btn)btn.textContent="⬇️ Unduh & Install v"+version;
+    setUpdateMsg("🎉 Update <b>v"+esc(version)+"</b> tersedia (terpasang v"+esc(cur.name)+")."
+      +(notes?"<br>"+esc(notes):"")
+      +"<br>Ketuk <b>Unduh &amp; Install</b> — aplikasi mengunduhnya sendiri, lalu installer Android terbuka.");
+  }else if(status==="latest"){
+    updateAvailable=null;
+    if(btn)btn.textContent="Cek Update";
+    setUpdateMsg("✅ Sudah versi terbaru: <b>v"+esc(cur.name)+"</b>. Tidak ada update.");
+  }else{
+    if(btn)btn.textContent="Cek Update";
+    setUpdateMsg("⚠️ Gagal mengecek update. Periksa koneksi internet, lalu coba lagi.");
+  }
+};
+window.onUpdateProgress=(pct,stage)=>{
+  const btn=$("#updateBtn");
+  if(stage==="unduh"){
+    if(btn){btn.disabled=true;btn.textContent="Mengunduh… "+pct+"%"}
+    setUpdateBar(pct);
+    setUpdateMsg("⬇️ Mengunduh update… <b>"+pct+"%</b> — jangan tutup aplikasi.");
+  }else if(stage==="installer"){
+    setUpdateBar(100);
+    if(btn){btn.disabled=false;btn.textContent="Cek Update"}
+    updateAvailable=null;
+    setUpdateMsg("✅ Unduhan terverifikasi. Installer Android terbuka — ketuk <b>Install/Update</b> di sana untuk selesai. Data &amp; sesi slot tetap tersimpan.");
+  }else if(stage==="izin"){
+    setUpdateBar(null);
+    if(btn){btn.disabled=false;btn.textContent="⬇️ Unduh & Install"}
+    setUpdateMsg("🔐 Android meminta izin sekali: izinkan <b>“Install aplikasi tidak dikenal”</b> untuk SenkuMulti di layar yang terbuka, lalu kembali dan ketuk <b>Unduh &amp; Install</b> lagi.");
+  }else{
+    setUpdateBar(null);
+    if(btn){btn.disabled=false;btn.textContent="Cek Update"}
+    setUpdateMsg("⚠️ Update gagal ("+esc(String(stage).replace(/^error:/,""))+"). Coba lagi; kalau tetap gagal, unduh APK resmi dari senkumulti.vercel.app.");
+  }
+};
+$("#updateBtn").onclick=async()=>{
+  const btn=$("#updateBtn");
+  if(updateAvailable){
+    if(isApk()){Android.downloadUpdate();return}
+    /* web: unduh APK resmi, pasang manual di Android */
+    location.href=updateAvailable.apkUrl||"https://senkumulti.vercel.app/SenkuMulti.apk";
+    setUpdateMsg("⬇️ Mengunduh APK v"+esc(updateAvailable.versionName)+" — buka file-nya di Android untuk install. Di aplikasi APK, proses ini otomatis sampai installer.");
+    return;
+  }
+  btn.disabled=true;btn.textContent="Mengecek…";
+  setUpdateMsg("🔎 Mengecek versi terbaru di server resmi…");
+  if(isApk()){Android.checkForUpdate();return}
+  try{
+    const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw new Error("http "+r.status);
+    const j=await r.json();
+    if(+j.versionCode>installedVersion().code){
+      updateAvailable={versionName:j.versionName,apkUrl:j.apkUrl};
+      window.onUpdateCheck("available",j.versionName,j.notes||"");
+      updateAvailable.apkUrl=j.apkUrl; /* onUpdateCheck tidak membawa URL */
+    }else window.onUpdateCheck("latest",j.versionName,"");
+  }catch{window.onUpdateCheck("error","","")}
+};
+
+/* ===== v1.3.8: Back dashboard — pertama tanya, kedua keluar ===== */
+let exitArmed=false;
+function showExitModal(show){
+  const m=$("#exitModal");if(m)m.hidden=!show;
+  exitArmed=show;
+}
+window.handleBack=()=>{
+  if(exitArmed){showExitModal(false);return "exit"} /* back kedua: keluar */
+  const active=document.querySelector(".panel.active");
+  if(active&&active.id!=="tab-slots"){gotoTab("slots");return "panel"}
+  showExitModal(true);
+  return "prompt"; /* back pertama: tanya dulu */
+};
+$("#exitCancel").onclick=()=>showExitModal(false);
+$("#exitConfirm").onclick=()=>{
+  showExitModal(false);
+  if(window.Android&&Android.exitApp)Android.exitApp();
+};
+$("#exitModal").addEventListener("click",e=>{
+  if(e.target.id==="exitModal")showExitModal(false);
+});

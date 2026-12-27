@@ -211,6 +211,17 @@ body[data-theme=mint] input[type=range]{accent-color:var(--mint)}
 .avatar-hint{margin:2px 0 0}
 #removeAvatarBtn{display:block;margin:8px auto 0}
 #removeAvatarBtn[hidden]{display:none}
+
+/* update aplikasi + tanya keluar (v1.3.8) */
+.update-bar{height:10px;border-radius:99px;background:var(--card2,#0a382c);overflow:hidden;margin:10px 0}
+.update-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal,#0d9488),var(--mint,#2ee6a8));transition:width .25s}
+.update-bar[hidden]{display:none}
+.exit-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(1,10,8,.72);backdrop-filter:blur(3px)}
+.exit-modal[hidden]{display:none}
+.exit-box{width:min(340px,100%);background:var(--card,#062a22);border:1px solid var(--line,#156f5a);border-radius:22px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px #000a}
+.exit-ico{font-size:40px}
+.exit-box h3{margin:8px 0 4px;font-size:21px}
+.exit-box .row{margin-top:16px}
 .detail-actions{grid-template-columns:repeat(4,1fr)}
 .detail-actions button{padding:15px 3px}
 .detail-actions span{font-size:12px;line-height:1.25}

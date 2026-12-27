@@ -151,6 +151,7 @@
     <div class="set-row"><span>🎨 Tema</span>
       <select id="themeSelect" aria-label="Tema"><option value="mint">Senku Lab Mint</option><option value="violet">Violet</option><option value="amber">Amber</option><option value="light">Terang</option></select></div>
     <div class="set-row"><span>🗄️ Data &amp; Penyimpanan</span><span><button id="exportBtn">Export</button> <button id="resetBtn" class="danger">Reset</button></span></div>
+    <div class="set-row"><span>⬆️ Update Aplikasi</span><button id="updateBtn" class="primary">Cek Update</button></div>
     <div class="set-row"><span>ℹ️ Tentang SenkuMulti</span><span>›</span></div>
     <div class="set-row"><span>❓ Bantuan &amp; Dukungan</span><span>›</span></div>
   </div>
@@ -162,6 +163,12 @@
     </ul>
     <div class="row"><input id="licenseCode" placeholder="Kode lisensi Pro" style="flex:1"><button id="licenseBtn" class="primary">Aktifkan Pro</button></div>
     <p class="hint" id="licenseMsg">Masukkan kode lisensi untuk mengaktifkan Pro.</p>
+  </div>
+  <div class="card">
+    <h3>⬆️ Update Aplikasi</h3>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.3.8</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
+    <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
   </div>
   <button class="logout" data-goto="slots">➜ Keluar</button>
 </section>
@@ -180,7 +187,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.3.7</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.3.8</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
@@ -189,6 +196,18 @@
   <button data-goto="approve"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6Z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/></svg>Keamanan</button>
   <button data-goto="settings"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.6M12 17.9v2.6M3.5 12h2.6M17.9 12h2.6M6 6l1.8 1.8M16.2 16.2 18 18M18 6l-1.8 1.8M7.8 16.2 6 18"/><circle cx="12" cy="12" r="6.4" stroke-dasharray="2.5 3.4"/></svg>Pengaturan</button>
 </nav>
+</div>
+<!-- Tanya keluar: back pertama di dashboard -->
+<div id="exitModal" class="exit-modal" hidden role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+  <div class="exit-box">
+    <div class="exit-ico">👋</div>
+    <h3 id="exitTitle">Yakin mau keluar?</h3>
+    <p class="hint center">Tekan Back sekali lagi untuk keluar, atau pilih di bawah.</p>
+    <div class="row">
+      <button id="exitCancel" class="ghost-btn" style="flex:1">Batal</button>
+      <button id="exitConfirm" class="primary" style="flex:1">Keluar</button>
+    </div>
+  </div>
 </div>
 <script src="app.js"></script>
 </body>
