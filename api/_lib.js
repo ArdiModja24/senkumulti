@@ -58,10 +58,22 @@ function generateCode() {
   return "SM-" + [group(), group(), group(), group()].join("-");
 }
 
+// APK memuat dashboard dari file:// (origin "null"), jadi fetch ke API
+// ini cross-origin dan browser/WebView mengirim preflight OPTIONS.
+// Tanpa header ini aktivasi lisensi di HP gagal sebelum sampai server.
+function cors(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, GET, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Max-Age", "86400");
+  if (req.method === "OPTIONS") { res.status(204).end(); return true; }
+  return false;
+}
+
 function readBody(req) {
   if (!req.body) return {};
   if (typeof req.body === "string") { try { return JSON.parse(req.body); } catch { return {}; } }
   return req.body;
 }
 
-module.exports = { OWNER_CODE_HASH, sha256, normalizeCode, codeHash, isAdmin, sql, ensureSchema, generateCode, readBody };
+module.exports = { OWNER_CODE_HASH, sha256, normalizeCode, codeHash, isAdmin, sql, ensureSchema, generateCode, readBody, cors };

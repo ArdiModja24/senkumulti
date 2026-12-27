@@ -2,9 +2,10 @@
 // Aturan: 1 lisensi = 1 perangkat. Install ulang di perangkat yang sama
 // boleh aktif lagi (deviceId APK dari Android ID, stabil). Pindah perangkat
 // harus reset oleh admin. Tidak bisa dipakai 2 HP bersamaan.
-const { OWNER_CODE_HASH, codeHash, normalizeCode, sql, ensureSchema, readBody } = require("./_lib");
+const { OWNER_CODE_HASH, codeHash, normalizeCode, sql, ensureSchema, readBody, cors } = require("./_lib");
 
 module.exports = async (req, res) => {
+  if (cors(req, res)) return;
   if (req.method !== "POST") return res.status(405).json({ pro: false, error: "POST saja" });
   const body = readBody(req);
   const code = normalizeCode(body.code);

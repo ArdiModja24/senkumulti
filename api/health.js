@@ -1,7 +1,8 @@
 // GET /api/health — cek server + database lisensi (tanpa membocorkan rahasia)
-const { sql, ensureSchema } = require("./_lib");
+const { sql, ensureSchema, cors } = require("./_lib");
 
 module.exports = async (req, res) => {
+  if (cors(req, res)) return;
   let database = false, licenses = null;
   try {
     await ensureSchema();
@@ -11,7 +12,7 @@ module.exports = async (req, res) => {
   res.status(database ? 200 : 500).json({
     ok: database,
     app: "SenkuMulti",
-    version: "1.4.4",
+    version: "1.4.5",
     databaseConfigured: Boolean(process.env.DATABASE_URL),
     database,
     activeLicenses: licenses,
