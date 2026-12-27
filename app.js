@@ -80,6 +80,16 @@ if(!S.cleanV142){
  S.cleanV142=true;
  try{save()}catch{}
 }
+/* v1.4.3: deteksi lama memberi Kaito avatar bawaan Muse (Jolly krem)
+   dan Senku kosong. Bersihkan avatar otomatis sekali supaya deteksi
+   ulang dengan aturan pasangan-nama; nama benar + avatar manual aman. */
+if(!S.cleanV143){
+ S.slots.forEach(sl=>{
+  if(sl.avatarSource==="auto"){sl.avatar="";sl.avatarSource="";sl.avatarDetectVersion=0}
+ });
+ S.cleanV143=true;
+ try{save()}catch{}
+}
 const isPro=()=>S.plan!=="free";
 const slotLimit=()=>isPro()?20:10;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -102,7 +112,7 @@ function applyPlan(){
 $("#themeSelect").onchange=e=>{S.theme=e.target.value;document.body.dataset.theme=S.theme;save()};
 
 /* slots */
-const GENERIC_AVATAR=/logo|favicon|icon|brand|wordmark|placeholder|default|generic|monogram|silhouette|sprite|emoji|\.svg(\?|#|$)/i;
+const GENERIC_AVATAR=/logo|favicon|icon|brand|wordmark|placeholder|default|generic|monogram|silhouette|sprite|emoji|jolly|\.svg(\?|#|$)/i;
 const avatarSrc=s=>s.avatar&&!GENERIC_AVATAR.test(s.avatar)&&(s.avatar.startsWith("data:image/")||s.avatar.startsWith("https://"))?s.avatar:"";
 function avatarHTML(s){const letter=esc((s.name||"M")[0].toUpperCase());
  return avatarSrc(s)
@@ -200,7 +210,7 @@ function applyDetected(i,name,avatar,diag){
  if(pairedName&&avatar&&avatar.length<=450000&&sl.avatarSource!=="manual"&&
     !GENERIC_AVATAR.test(avatar)&&
     (avatar.startsWith("data:image/")||avatar.startsWith("https://"))){
-   sl.avatar=avatar;sl.avatarSource="auto";sl.avatarDetectVersion=142;
+   sl.avatar=avatar;sl.avatarSource="auto";sl.avatarDetectVersion=143;
  }
 }
 window.onSlotReturn=(slot,url,loggedIn,name,avatar,diag)=>{
@@ -370,7 +380,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.4.2",APP_VERSION_CODE=142;
+const APP_VERSION="1.4.3",APP_VERSION_CODE=143;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

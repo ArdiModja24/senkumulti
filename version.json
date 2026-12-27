@@ -1,9 +1,9 @@
 {
   "app": "SenkuMulti",
-  "versionName": "1.4.2",
-  "versionCode": 142,
+  "versionName": "1.4.3",
+  "versionCode": 143,
   "apkUrl": "https://senkumulti.vercel.app/SenkuMulti.apk",
-  "sha256": "5b090297bc6e969e49f80ae71a457d7689fe4bb5e0beedbc7f40b0aefd6e8b7e",
+  "sha256": "98e63669b37c0d82ead49988eca17fbbe1363eaac7d795076c14d507ebed8c13",
   "size": 930755,
-  "notes": "Perbaikan tampilan: header satu baris rapi (logo + SenkuMulti sejajar, tidak lagi menutupi tombol Tambah Akun saat scroll), avatar memenuhi lingkaran dengan crop tengah + trim padding transparan dan fallback huruf bila gambar gagal (tidak lagi gambar kecil rusak di atas latar hijau), avatar otomatis lama dibersihkan sekali untuk deteksi ulang. Titik tiga di kanan kartu slot sekarang tombol besar 48px: ketuk untuk membuka detail akun (edit nama/avatar), detail digulir sampai terlihat. Klik kartu tetap langsung masuk akun."
+  "notes": "Perbaikan deteksi avatar Muse asli: avatar bawaan Muse (makhluk krem/Jolly) tidak lagi diambil sebagai avatar slot — kandidat tanpa pasangan nama Muse (resource halaman, img avatar jauh dari nama) tidak boleh menang sendiri, token jolly/default ditolak, rupa pucat nyaris tanpa saturasi ditolak bila tidak berpasangan nama. Nama di samping avatar dipelajari dua tahap supaya avatar asli yang namanya hanya ada di sidebar tetap terdeteksi, dan tes logo-flat hanya menghitung piksel opak di kotak isi sehingga avatar anime berlatar transparan tidak ditolak. Avatar otomatis lama dibersihkan sekali untuk deteksi ulang; nama Muse yang benar dan avatar manual aman. Buka slot, tunggu halaman Muse termuat beberapa detik, lalu kembali."
 }
