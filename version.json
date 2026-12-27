@@ -1,9 +1,9 @@
 {
   "app": "SenkuMulti",
-  "versionName": "1.4.3",
-  "versionCode": 143,
+  "versionName": "1.4.4",
+  "versionCode": 144,
   "apkUrl": "https://senkumulti.vercel.app/SenkuMulti.apk",
-  "sha256": "98e63669b37c0d82ead49988eca17fbbe1363eaac7d795076c14d507ebed8c13",
-  "size": 930755,
-  "notes": "Perbaikan deteksi avatar Muse asli: avatar bawaan Muse (makhluk krem/Jolly) tidak lagi diambil sebagai avatar slot — kandidat tanpa pasangan nama Muse (resource halaman, img avatar jauh dari nama) tidak boleh menang sendiri, token jolly/default ditolak, rupa pucat nyaris tanpa saturasi ditolak bila tidak berpasangan nama. Nama di samping avatar dipelajari dua tahap supaya avatar asli yang namanya hanya ada di sidebar tetap terdeteksi, dan tes logo-flat hanya menghitung piksel opak di kotak isi sehingga avatar anime berlatar transparan tidak ditolak. Avatar otomatis lama dibersihkan sekali untuk deteksi ulang; nama Muse yang benar dan avatar manual aman. Buka slot, tunggu halaman Muse termuat beberapa detik, lalu kembali."
+  "sha256": "c9a8122ca4ab3467857941af860b55a01dbc72b88b43847351bea0fbd52df674",
+  "size": 934851,
+  "notes": "Lisensi Pro sekarang nyata: kode diperiksa server dan terikat 1 perangkat. Install ulang di HP yang sama bisa aktif lagi dengan kode yang sama; pindah HP minta reset ke admin; tidak bisa dipakai 2 HP bersamaan. Ketentuan lisensi tampil di Pengaturan. Avatar slot sekarang manual saja dari galeri (deteksi avatar otomatis dimatikan, nama Muse tetap terdeteksi otomatis); avatar otomatis lama dibersihkan sekali, avatar manual aman."
 }
