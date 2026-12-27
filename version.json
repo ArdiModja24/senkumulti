@@ -1,9 +1,9 @@
 {
   "app": "SenkuMulti",
-  "versionName": "1.4.4",
-  "versionCode": 144,
+  "versionName": "1.4.5",
+  "versionCode": 145,
   "apkUrl": "https://senkumulti.vercel.app/SenkuMulti.apk",
-  "sha256": "c9a8122ca4ab3467857941af860b55a01dbc72b88b43847351bea0fbd52df674",
+  "sha256": "ca50e62d27f3e8a90a3b8c8569a8ffccbf12de0c1f48aa672205860679b45e92",
   "size": 934851,
-  "notes": "Lisensi Pro sekarang nyata: kode diperiksa server dan terikat 1 perangkat. Install ulang di HP yang sama bisa aktif lagi dengan kode yang sama; pindah HP minta reset ke admin; tidak bisa dipakai 2 HP bersamaan. Ketentuan lisensi tampil di Pengaturan. Avatar slot sekarang manual saja dari galeri (deteksi avatar otomatis dimatikan, nama Muse tetap terdeteksi otomatis); avatar otomatis lama dibersihkan sekali, avatar manual aman."
+  "notes": "Perbaikan aktivasi lisensi di HP: cek lisensi sekarang lewat jalur native Android dan server menerima permintaan dari aplikasi, jadi error tidak bisa menghubungi server lisensi teratasi. Ketentuan lisensi tetap: 1 lisensi hanya 1 perangkat, install ulang di HP yang sama bisa aktif lagi, pindah HP minta reset ke admin."
 }
