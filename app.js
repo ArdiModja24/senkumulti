@@ -25,7 +25,12 @@ if(!S.cleanV133){
  S.cleanV133=true;
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
 }
+/* v1.3.5: slot yang sudah punya URL sesi tapi statusnya masih
+   "Belum login" (sudah login sebelum update) ditandai Aktif. */
+let migrated135=false;
+S.slots.forEach(sl=>{if(sl.url&&sl.status==="Belum login"){sl.status="Aktif";migrated135=true}});
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+if(migrated135)save();
 const isPro=()=>S.plan!=="free";
 const slotLimit=()=>isPro()?20:10;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -56,7 +61,7 @@ function renderSlots(){
   const bc=s.status==="Aktif"||s.status==="Login"?"":s.status==="Limit"?" limit":s.status==="Istirahat"?" rest":" off";
   return `<button class="slot ${i===S.selected?"selected":""} ${locked?"locked":""}" data-i="${i}">
    <span class="avatar">${esc((s.name||"M")[0].toUpperCase())}</span>
-   <span class="meta"><b>${esc(s.name)}</b><small>Slot ${i+1}${locked?" · 🔒 PRO":""} · mana ${s.mana}%</small>
+   <span class="meta"><b>${esc(s.name)}</b><small>Slot ${i+1}${locked?" · 🔒 PRO":""} · Token ${s.mana}%</small>
    <span class="bar ${s.mana<25?"low":""}"><i style="width:${s.mana}%"></i></span></span>
    <span class="badge${bc}">${locked?"Pro":esc(badge)}</span><span class="dots">⋮</span></button>`}).join("");
  $("#slotCount").textContent=active+" aktif / "+lim+" slot";
@@ -65,7 +70,7 @@ function renderSlots(){
  $("#activeGrid").innerHTML=act.length?act.map(({s,i})=>
   `<button class="active-card ${i===S.selected?"selected":""}" data-i="${i}">
     <span class="avatar">${esc((s.name||"M")[0].toUpperCase())}</span><span class="green-dot"></span>
-    <b>${esc(s.name)}</b><small>Slot ${i+1} · mana ${s.mana}%</small></button>`).join("")
+    <b>${esc(s.name)}</b><small>Slot ${i+1} · Token ${s.mana}%</small></button>`).join("")
   :'<p class="hint">Belum ada akun aktif. Tambah akun untuk mulai.</p>';
  $$("#activeGrid .active-card").forEach(el=>el.onclick=()=>{S.selected=+el.dataset.i;save();renderSlots();
    $("#slotDetail").scrollIntoView({behavior:"smooth"})});
@@ -80,7 +85,38 @@ function fillDetail(){const s=S.slots[S.selected];$("#detailTitle").textContent=
  bd.style.background=s.status==="Limit"?"var(--danger)":s.status==="Istirahat"?"#92600a":s.status==="Belum login"?"#334155":"var(--green)";
  $("#detailName").value=s.name;$("#detailUrl").value=s.url;$("#detailStatus").value=s.status;$("#detailNote").value=s.note}
 $("#saveSlot").onclick=()=>{Object.assign(S.slots[S.selected],{name:$("#detailName").value||"Slot",url:$("#detailUrl").value.trim(),status:$("#detailStatus").value,note:$("#detailNote").value});save();renderSlots();renderMana();renderTalk()};
-$("#openSlot").onclick=()=>{const u=S.slots[S.selected].url||"https://muse.ai";if(window.Android&&Android.openSlot){Android.openSlot(S.selected+1,u)}else{window.open(u,"senkumulti-slot-"+S.selected,"noopener")}};
+/* Tandai login setelah kembali dari Buka Akun:
+   - APK: SlotActivity mengembalikan URL terakhir; login dianggap berhasil
+     bila URL akhir di muse.ai (bukan auth.muse.ai / halaman login).
+   - Web: tab terpisah tidak bisa dibaca (cross-origin), jadi saat
+     dashboard kembali fokus setelah Buka Akun, slot ditandai Aktif. */
+let pendingSlot=-1,pendingAt=0;
+function markSlotActive(i,url){
+ const sl=S.slots[i];if(!sl)return;
+ if(url)sl.url=url; else if(!sl.url)sl.url="https://muse.ai";
+ if(sl.status==="Belum login"||sl.status==="Login")sl.status="Aktif";
+ sl.lastOpenedAt=Date.now();save();renderSlots();renderMana();renderTalk();
+}
+window.onSlotReturn=(slot,url,loggedIn)=>{
+ const i=slot-1;pendingSlot=-1;
+ if(loggedIn)markSlotActive(i,url);
+ else{const sl=S.slots[i];if(sl&&url&&sl.status!=="Belum login"){sl.url=url;save();renderSlots()}}
+};
+function settlePendingWeb(){
+ if(pendingSlot<0||(window.Android&&Android.openSlot))return;
+ if(Date.now()-pendingAt<1500)return; /* abaikan fokus sesaat setelah klik */
+ const i=pendingSlot;pendingSlot=-1;markSlotActive(i);
+}
+addEventListener("focus",settlePendingWeb);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)settlePendingWeb()});
+$("#openSlot").onclick=()=>{
+ const i=S.selected,u=S.slots[i].url||"https://muse.ai";
+ pendingSlot=i;pendingAt=Date.now();
+ /* simpan URL tujuan supaya slot tidak kosong setelah login */
+ if(!S.slots[i].url){S.slots[i].url=u;save()}
+ if(window.Android&&Android.openSlot){Android.openSlot(i+1,u)}
+ else{window.open(u,"senkumulti-slot-"+i,"noopener")}
+};
 
 /* talk */
 function renderTalk(){
@@ -130,7 +166,7 @@ function renderKeys(){$("#keyList").innerHTML=S.bank.items.map((k,i)=>`<div clas
    prompt(k.name+" (salin manual):",new TextDecoder().decode(pt))}catch{alert("Passphrase salah.")}});
  $$("#keyList [data-del]").forEach(b=>b.onclick=()=>{if(confirm("Hapus key ini?")){S.bank.items.splice(+b.dataset.del,1);save();renderKeys()}})}
 
-/* mana */
+/* monitor token */
 function renderMana(){$("#manaList").innerHTML=S.slots.slice(0,slotLimit()).map((s,i)=>`<div class="mana-item">
  <span><b>${esc(s.name)}</b> <small>slot ${i+1}</small></span>
  <span>Mingguan <input type="range" min="0" max="100" value="${s.mana}" data-mana="${i}"> <b>${s.mana}%</b>${s.mana<25?' <span style="color:var(--danger)">⚠ istirahat</span>':""}</span>
