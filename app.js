@@ -302,10 +302,25 @@ function deviceId(){
    try{localStorage.setItem("senkumulti_device_id",id)}catch{}}
  return "web-"+id;
 }
+const licenseWaiters={};let licenseSeq=0;
+window.onLicenseResult=(id,status,body)=>{const w=licenseWaiters[id];if(!w)return;delete licenseWaiters[id];
+ let data=null;try{data=JSON.parse(body)}catch{}
+ if(status>0)w.resolve({status,data});else w.reject(new Error(data&&data.error||"jaringan"))};
 async function checkLicense(code){
+ const dev=deviceId();
+ /* Di APK pakai jalur native Android (HttpURLConnection): dashboard
+    dimuat dari file:// sehingga fetch WebView cross-origin dan rawan
+    terhalang CORS/preflight. Native tidak kena CORS. */
+ if(window.Android&&Android.checkLicense){
+   return new Promise((resolve,reject)=>{
+     const id=++licenseSeq;licenseWaiters[id]={resolve,reject};
+     setTimeout(()=>{if(licenseWaiters[id]){delete licenseWaiters[id];reject(new Error("timeout"))}},30000);
+     try{Android.checkLicense(code,dev,id)}catch(e){delete licenseWaiters[id];reject(e)}
+   });
+ }
  const base=location.hostname?"":"https://senkumulti.vercel.app";
  const r=await fetch(base+"/api/license",{method:"POST",headers:{"content-type":"application/json"},
-   body:JSON.stringify({code,deviceId:deviceId()})});
+   body:JSON.stringify({code,deviceId:dev})});
  return {status:r.status,data:await r.json().catch(()=>null)};
 }
 $("#licenseBtn").onclick=async()=>{const code=$("#licenseCode").value.trim().toUpperCase();if(!code)return;
@@ -409,7 +424,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.4.4",APP_VERSION_CODE=144;
+const APP_VERSION="1.4.5",APP_VERSION_CODE=145;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){
