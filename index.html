@@ -93,7 +93,7 @@
 
 <section id="tab-talk" class="panel">
   <h2>Muse Talk</h2>
-  <p class="hint">Ruang diskusi antar Muse kamu. Tersimpan lokal; sinkron lewat <code>/api/talk</code> setelah Neon terhubung.</p>
+  <p class="hint">Ruang diskusi antar Muse kamu.</p>
   <div id="talkLog" class="talk-log"></div>
   <div class="row">
     <select id="talkFrom"><option>Saya</option></select>
@@ -120,7 +120,7 @@
 
 <section id="tab-bank" class="panel">
   <h2>Bank API Key</h2>
-  <p class="hint">Key disimpan <b>lokal di perangkat ini</b>, terenkripsi AES-GCM dari passphrase bos. Tidak dikirim ke server.</p>
+  <p class="hint">Key disimpan <b>lokal di perangkat ini</b>, terenkripsi AES-GCM dari passphrase kamu. Tidak dikirim ke server.</p>
   <div class="row"><input id="bankPass" type="password" placeholder="Passphrase bank" style="flex:1"><button id="bankUnlock" class="primary">Buka / buat bank</button></div>
   <div id="bankArea" hidden>
     <div class="row"><input id="keyName" placeholder="Nama layanan"><input id="keyValue" type="password" placeholder="API key"><button id="keyAdd" class="primary">Simpan terenkripsi</button></div>
@@ -158,7 +158,6 @@
     </ul>
     <div class="row"><input id="licenseCode" placeholder="Kode lisensi Pro" style="flex:1"><button id="licenseBtn" class="primary">Aktifkan Pro</button></div>
     <p class="hint" id="licenseMsg">Masukkan kode lisensi untuk mengaktifkan Pro.</p>
-    <p class="hint">Akun deploy: Neon/Vercel <b>musemulti = ardioutlier</b> · GitHub ArdiModja24 · tryoutsenku = dexter tidak disentuh.</p>
   </div>
   <button class="logout" data-goto="slots">➜ Keluar</button>
 </section>
@@ -177,7 +176,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.3.3</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.3.4</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">

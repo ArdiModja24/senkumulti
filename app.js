@@ -14,8 +14,8 @@ function defaults(){return{
 }}
 let S; try{S=JSON.parse(localStorage.getItem(KEY))||defaults()}catch{S=defaults()}
 if(!S.slots||S.slots.length!==20)S=defaults();
-delete S.stock; /* fitur Stok Konten dihapus atas perintah bos */
-/* v1.3.3: bersihkan data contoh lama (akun bawaan + pesan Talk bawaan)
+delete S.stock; 
+/* v1.3.4: bersihkan data contoh lama (akun bawaan + pesan Talk bawaan)
    dari install lama, tanpa menghapus slot yang sudah diisi pengguna (ada URL). */
 if(!S.cleanV133){
  const seedNames=["Senku","Asta","Kaito","Jarvis"];
@@ -97,7 +97,7 @@ $("#talkInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("#talkSend")
 
 /* broadcast */
 function renderBroadcast(){$("#broadcastLog").innerHTML=S.broadcast.slice().reverse().map(b=>`<div class="log-item"><span>📣 ${esc(b.text)}</span><small>${b.targets} slot · ${new Date(b.at).toLocaleString("id-ID")}</small></div>`).join("")}
-$("#broadcastAll").onclick=()=>{const t=$("#broadcastText").value.trim();if(!t)return alert("Tulis perintah dulu bos.");
+$("#broadcastAll").onclick=()=>{const t=$("#broadcastText").value.trim();if(!t)return alert("Tulis perintah dulu.");
  const targets=S.slots.slice(0,slotLimit()).filter(s=>s.status==="Aktif"||s.status==="Login").length;
  S.broadcast.push({text:t,targets,at:Date.now()});save();renderBroadcast();
  alert("Broadcast disiapkan untuk "+targets+" slot aktif. Tempel perintah ini di tiap sesi slot (sesi terpisah, tidak dicampur).")};
@@ -116,7 +116,7 @@ const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function derive(pass,salt){const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
-$("#bankUnlock").onclick=async()=>{const pass=$("#bankPass").value;if(pass.length<6)return alert("Passphrase minimal 6 karakter bos.");
+$("#bankUnlock").onclick=async()=>{const pass=$("#bankPass").value;if(pass.length<6)return alert("Passphrase minimal 6 karakter.");
  if(!S.bank.salt){S.bank.salt=b64(crypto.getRandomValues(new Uint8Array(16)));save()}
  bankKey=await derive(pass,unb64(S.bank.salt));$("#bankArea").hidden=false;renderKeys()};
 $("#keyAdd").onclick=async()=>{if(!bankKey)return;const name=$("#keyName").value.trim(),val=$("#keyValue").value.trim();
@@ -127,7 +127,7 @@ $("#keyAdd").onclick=async()=>{if(!bankKey)return;const name=$("#keyName").value
 function renderKeys(){$("#keyList").innerHTML=S.bank.items.map((k,i)=>`<div class="key-item"><span>🔑 ${esc(k.name)}</span><span><button data-show="${i}">Lihat</button> <button data-del="${i}">Hapus</button></span></div>`).join("")||'<p class="hint">Belum ada key.</p>';
  $$("#keyList [data-show]").forEach(b=>b.onclick=async()=>{const k=S.bank.items[+b.dataset.show];
    try{const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(k.iv)},bankKey,unb64(k.ct));
-   prompt(k.name+" (salin manual):",new TextDecoder().decode(pt))}catch{alert("Passphrase salah bos.")}});
+   prompt(k.name+" (salin manual):",new TextDecoder().decode(pt))}catch{alert("Passphrase salah.")}});
  $$("#keyList [data-del]").forEach(b=>b.onclick=()=>{if(confirm("Hapus key ini?")){S.bank.items.splice(+b.dataset.del,1);save();renderKeys()}})}
 
 /* mana */
@@ -142,7 +142,7 @@ function renderMana(){$("#manaList").innerHTML=S.slots.slice(0,slotLimit()).map(
 $("#licenseBtn").onclick=async()=>{const code=$("#licenseCode").value.trim();if(!code)return;
  const base=location.hostname?"":"https://senkumulti.vercel.app";
  let data=null;try{const r=await fetch(base+"/api/license",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code})});if(r.ok)data=await r.json()}catch{}
- if(data&&data.pro){S.plan=data.plan==="pro-bos"?"pro-bos":"pro";S.licenseActivated=true;save();applyPlan();$("#licenseMsg").textContent="✅ Pro aktif."}
+ if(data&&data.pro){S.plan=data.plan==="pro"?"pro":"pro";S.licenseActivated=true;save();applyPlan();$("#licenseMsg").textContent="✅ Pro aktif."}
  else $("#licenseMsg").textContent="❌ Kode tidak dikenal."};
 $("#upgradeBtn").onclick=()=>{$("#licenseCode").focus()};
 $("#exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="senkumulti-export.json";a.click()};
