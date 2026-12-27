@@ -1,21 +1,20 @@
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY="senkumulti_v1";
-const PRO_TABS=["talk","approve","bank","stock","mana"];
+const PRO_TABS=["talk","approve","bank","mana"];
 const FENCE=["Pembayaran / checkout","Hapus data / file","Password & kode OTP","Transfer crystal / uang","Login akun baru","Ubah aturan keamanan"];
 const APPROVE_CATS=["Baca file & catatan","Cari web / riset","Buat draft teks","Render gambar","Jalankan tes lokal","Kirim pesan grup Kerajaan Sains"];
-const COLS=["Ide","Produksi","Menunggu Approval","Siap Tayang","Tayang"];
 const NAMES=["Senku","Asta","Kaito","Jarvis"];
 function defaults(){return{
  plan:"pro-bos",theme:"mint",selected:0,
  slots:Array.from({length:20},(_,i)=>({name:i<4?NAMES[i]:"Slot "+(i+1),url:"",status:i<4?"Aktif":"Belum login",note:i===0?"Muse utama bos":"",mana:i===0?20:i<4?50:100,bonus:i===0?99:100})),
  talk:[{from:"Senku",text:"Muse Talk siap. Asta, Kaito, Jarvis — diskusi di sini ya!",at:Date.now()}],
  broadcast:[],approve:Object.fromEntries(APPROVE_CATS.map(c=>[c,false])),
- bank:{salt:null,items:[]},
- stock:[{title:"Motolohuta — stok siap tayang",col:3},{title:"Pohulata — caption + paket stok",col:1},{title:"Episode urban berikutnya",col:0}]
+ bank:{salt:null,items:[]}
 }}
 let S; try{S=JSON.parse(localStorage.getItem(KEY))||defaults()}catch{S=defaults()}
 if(!S.slots||S.slots.length!==20)S=defaults();
+delete S.stock; /* fitur Stok Konten dihapus atas perintah bos */
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const isPro=()=>S.plan!=="free";
 const slotLimit=()=>isPro()?20:10;
@@ -106,15 +105,6 @@ function renderKeys(){$("#keyList").innerHTML=S.bank.items.map((k,i)=>`<div clas
    prompt(k.name+" (salin manual):",new TextDecoder().decode(pt))}catch{alert("Passphrase salah bos.")}});
  $$("#keyList [data-del]").forEach(b=>b.onclick=()=>{if(confirm("Hapus key ini?")){S.bank.items.splice(+b.dataset.del,1);save();renderKeys()}})}
 
-/* stock board */
-function renderStock(){$("#stockBoard").innerHTML=COLS.map((c,ci)=>`<div class="col"><h4>${c}</h4>${
- S.stock.map((it,i)=>it.col===ci?`<div class="stock-item">${esc(it.title)}<div class="row">
-  ${ci>0?`<button data-move="${i}:-1">←</button>`:""}${ci<4?`<button data-move="${i}:1">→</button>`:""}
-  <button data-sdel="${i}">Hapus</button></div></div>`:"").join("")}</div>`).join("");
- $$("#stockBoard [data-move]").forEach(b=>b.onclick=()=>{const[i,d]=b.dataset.move.split(":").map(Number);S.stock[i].col=Math.min(4,Math.max(0,S.stock[i].col+d));save();renderStock()});
- $$("#stockBoard [data-sdel]").forEach(b=>b.onclick=()=>{S.stock.splice(+b.dataset.sdel,1);save();renderStock()})}
-$("#stockAdd").onclick=()=>{const t=$("#stockTitle").value.trim();if(!t)return;S.stock.push({title:t,col:0});$("#stockTitle").value="";save();renderStock()};
-
 /* mana */
 function renderMana(){$("#manaList").innerHTML=S.slots.slice(0,slotLimit()).map((s,i)=>`<div class="mana-item">
  <span><b>${esc(s.name)}</b> <small>slot ${i+1}</small></span>
@@ -139,7 +129,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 
 /* init */
 document.body.dataset.theme=S.theme;$("#themeSelect").value=S.theme;
-applyPlan();renderTalk();renderBroadcast();renderApprove();renderStock();
+applyPlan();renderTalk();renderBroadcast();renderApprove();
 
 /* redesign: splash, bottom nav, tambah akun */
 setTimeout(()=>$("#splash")?.classList.add("hide"),1400);
@@ -148,7 +138,7 @@ function gotoTab(tab){
   $$(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
   $$(".bottom-nav button").forEach(x=>x.classList.toggle("active",
     x.dataset.goto===tab||(tab==="add"&&x.dataset.goto==="slots")||
-    (["talk","broadcast","approve","bank","stock"].includes(tab)&&x.dataset.goto==="more")));
+    (["talk","broadcast","approve","bank"].includes(tab)&&x.dataset.goto==="more")));
   window.scrollTo({top:0});
 }
 $$("[data-goto]").forEach(b=>b.onclick=()=>gotoTab(b.dataset.goto));

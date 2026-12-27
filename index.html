@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SenkuMulti — Multi Login Muse</title>
-<meta name="description" content="SenkuMulti: kelola banyak sesi Muse dalam satu aplikasi. 20 slot Pro, Muse Talk, Broadcast, Auto Approve berpagar, Bank API Key lokal, Stok Konten, monitor mana.">
+<meta name="description" content="SenkuMulti: kelola banyak sesi Muse dalam satu aplikasi. 20 slot Pro, Muse Talk, Broadcast, Auto Approve berpagar, Bank API Key lokal, monitor mana.">
 <meta name="theme-color" content="#030b24">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -108,12 +108,6 @@
   </div>
 </section>
 
-<section id="tab-stock" class="panel">
-  <h2>Stok Konten</h2>
-  <div class="row"><input id="stockTitle" placeholder="Judul konten baru" style="flex:1"><button id="stockAdd" class="primary">Tambah ke Ide</button></div>
-  <div id="stockBoard" class="board"></div>
-</section>
-
 <section id="tab-mana" class="panel">
   <h2>Statistik · Monitor Mana</h2>
   <p class="hint">Geser sesuai sisa mana tiap slot. Di bawah 25% merah — istirahat, jangan dipaksa.</p>
@@ -141,7 +135,7 @@
     <h3>Lisensi</h3>
     <ul>
       <li><b>Free</b> — 10 slot Muse + Broadcast.</li>
-      <li><b>Pro</b> — 20 slot, Talk, Broadcast, Auto Approve, Bank API Key, Stok, Mana.</li>
+      <li><b>Pro</b> — 20 slot, Talk, Broadcast, Auto Approve, Bank API Key, Mana.</li>
       <li><b>Pro Bos</b> — khusus bos, semua fitur kebuka (default).</li>
     </ul>
     <div class="row"><input id="licenseCode" placeholder="Kode lisensi Pro" style="flex:1"><button id="licenseBtn" class="primary">Aktifkan Pro</button></div>
@@ -160,14 +154,13 @@
     <button data-tab="broadcast">📣 Broadcast</button>
     <button data-tab="approve">✅ Auto Approve</button>
     <button data-tab="bank">🔑 Bank API Key</button>
-    <button data-tab="stock">🎬 Stok Konten</button>
     <button data-tab="mana">📊 Monitor Mana</button>
     <button data-tab="settings">⚙️ Pengaturan</button>
   </nav>
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.1.0</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.1.1</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
