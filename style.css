@@ -12,8 +12,6 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;c
  background:radial-gradient(600px 400px at 50% 30%,#0a3a9e 0,transparent 65%),linear-gradient(180deg,#020a24,#030b24 70%);transition:opacity .6s}
 #splash.hide{opacity:0;pointer-events:none}
 .splash-ring{position:absolute;width:340px;height:340px;border:1px solid #1e5fd6;border-radius:50%;opacity:.55;box-shadow:0 0 60px #0b7bff66 inset}
-.logo-m{font-weight:900;font-style:italic;background:linear-gradient(135deg,#7dd3fc,#2563eb 55%,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #0b7bff)}
-.logo-m.big{font-size:110px;line-height:1}
 .splash-name{font-size:52px;font-weight:800;letter-spacing:.5px}
 .splash-sub{font-size:20px;color:#dbeafe}.splash p{color:var(--muted);line-height:1.6}
 .splash-earth{position:absolute;bottom:-190px;width:640px;height:300px;border-radius:50%;background:radial-gradient(closest-side,#0b7bff33,#020617);border-top:3px solid var(--cyan);box-shadow:0 -18px 60px #0b7bff88}
@@ -22,7 +20,6 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;c
 @keyframes load{to{width:100%}}
 /* header */
 .topbar{display:flex;align-items:center;gap:10px;padding:16px;position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--navy) 88%,transparent);backdrop-filter:blur(10px)}
-.brand{display:flex;gap:10px;align-items:center;flex:1}.brand .logo-m{font-size:40px}
 h1{margin:0;font-size:22px}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}
 .icon-btn{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:9px 11px}
 main{padding:4px 16px 10px}.panel{display:none}.panel.active{display:block;animation:fade .25s}
@@ -107,22 +104,12 @@ button.primary{background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#7c3aed);box
 .planet-ring{position:absolute;left:50%;top:58%;width:230px;height:64px;border:3px solid #38bdf8;border-radius:50%;
  transform:translate(-50%,-50%) rotate(-14deg);box-shadow:0 0 22px #0ea5e9aa,inset 0 0 18px #2563eb88;pointer-events:none}
 .hello-cube .planet-ring{width:130px;height:38px;border-width:2px}
-.splash-city{position:absolute;left:0;right:0;bottom:0;height:230px;overflow:hidden;pointer-events:none;
- background:linear-gradient(180deg,transparent,#1e1b4b 78%)}
-.splash-city::before{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;opacity:.9;
- background:linear-gradient(90deg,#0b1230 0 8%,transparent 8% 11%,#111a44 11% 20%,transparent 20% 24%,#0b1230 24% 34%,transparent 34% 38%,#141d4d 38% 50%,transparent 50% 55%,#0b1230 55% 66%,transparent 66% 70%,#111a44 70% 82%,transparent 82% 86%,#0b1230 86% 100%);
- clip-path:polygon(0 55%,6% 55%,6% 30%,10% 30%,10% 48%,17% 48%,17% 18%,21% 18%,21% 42%,30% 42%,30% 8%,34% 8%,34% 38%,44% 38%,44% 22%,52% 22%,52% 45%,61% 45%,61% 12%,65% 12%,65% 40%,74% 40%,74% 26%,82% 26%,82% 50%,91% 50%,91% 34%,100% 34%,100% 100%,0 100%)}
-.moon{position:absolute;left:50%;bottom:52px;width:170px;height:170px;transform:translateX(-50%);border-radius:50%;
- background:radial-gradient(circle at 42% 38%,#e0f2fe,#93c5fd 55%,#3b4a9e);box-shadow:0 0 70px #7dd3fcbb;opacity:.92}
-.hero-sil{position:absolute;left:50%;bottom:8px;width:74px;height:96px;transform:translateX(-50%);
- background:#020617;clip-path:polygon(46% 0,58% 4%,60% 20%,86% 42%,96% 78%,70% 66%,62% 100%,52% 100%,48% 68%,30% 100%,20% 100%,28% 62%,4% 74%,18% 38%,38% 20%)}
 #splash .splash-bar{z-index:2;margin-bottom:36px}
 .pro-chip{border:1px solid #8a6a14;color:var(--gold);background:#241a04;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px}
 .hello{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
 .hello-title{font-size:31px;margin:0}.hello .hint{margin:6px 0 0}
 .hello-cube{position:relative;width:118px;height:104px;flex:0 0 118px;display:grid;place-items:center;border:2px solid #2563eb;
  border-radius:26px;background:linear-gradient(150deg,#0a2a6e88,#1e1b4b88);box-shadow:0 0 34px #2563eb66,inset 0 0 24px #06b6d444;transform:rotate(-4deg)}
-.hello-cube .logo-m{font-size:54px}
 .total-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:16px;padding:17px 18px;border-radius:20px;
  background:linear-gradient(90deg,#0a2a6e,var(--card));border:1px solid var(--line)}
 .total-ico{font-size:30px}.total-meta{flex:1}.total-meta small{display:block;color:var(--muted)}.total-meta b{font-size:19px}
@@ -154,3 +141,12 @@ button.primary{background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#7c3aed);box
 .bottom-nav .nav-ico{width:25px;height:25px;filter:drop-shadow(0 0 5px #0ea5e988);transition:.2s}
 .bottom-nav button.active .nav-ico{filter:drop-shadow(0 0 9px var(--cyan));transform:translateY(-1px)}
 .bottom-nav button:active .nav-ico{transform:scale(.92)}
+
+/* v1.2.1 splash Senku + logo kerajaan */
+.splash-logo{width:128px;height:128px;object-fit:cover;border-radius:32px;box-shadow:0 0 44px #14e0b866,0 0 0 1px #14e0b855;z-index:1}
+.splash-senku{height:min(34dvh,300px);width:auto;margin-top:8px;z-index:1;filter:drop-shadow(0 14px 28px #000c) drop-shadow(0 0 26px #0ea5e955);
+ -webkit-mask-image:linear-gradient(180deg,#000 88%,transparent);mask-image:linear-gradient(180deg,#000 88%,transparent)}
+#splash{justify-content:flex-start;padding-top:7dvh;overflow:hidden}
+#splash .splash-bar{margin-top:10px;margin-bottom:0}
+.brand-logo{width:46px;height:46px;object-fit:cover;border-radius:14px;box-shadow:0 0 18px #14e0b855}
+.hello-logo{width:84px;height:84px;object-fit:cover;border-radius:22px;box-shadow:0 0 26px #14e0b866}
