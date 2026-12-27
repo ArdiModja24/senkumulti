@@ -86,9 +86,12 @@ function renderSlots(){
   :'<p class="hint">Belum ada akun aktif. Tambah akun untuk mulai.</p>';
  $$("#activeGrid .active-card").forEach(el=>el.onclick=()=>{S.selected=+el.dataset.i;save();renderSlots();
    $("#slotDetail").scrollIntoView({behavior:"smooth"})});
- $$(".slot").forEach(el=>el.onclick=()=>{const i=+el.dataset.i;
+ $$(".slot").forEach(el=>el.onclick=e=>{const i=+el.dataset.i;
    if(i>=slotLimit()){alert("Slot 11–20 khusus Pro.");return}
-   S.selected=i;save();renderSlots();fillDetail()});
+   S.selected=i;save();renderSlots();fillDetail();
+   /* Klik kartu slot langsung masuk akun/sesi Muse-nya.
+      Ketuk ⋮ di kanan kartu untuk detail saja (edit nama/avatar). */
+   if(!(e.target&&e.target.classList&&e.target.classList.contains("dots")))openSlotSession(i)});
  fillDetail();
 }
 function fillDetail(){const s=S.slots[S.selected];$("#detailTitle").textContent=s.name;
@@ -96,6 +99,11 @@ function fillDetail(){const s=S.slots[S.selected];$("#detailTitle").textContent=
  if(avatarSrc(s))da.innerHTML=`<img src="${esc(avatarSrc(s))}" alt="">`;
  else da.textContent=(s.name||"M")[0].toUpperCase();
  $("#removeAvatarBtn").hidden=!s.avatar;
+ const dh=$("#detectHint");
+ if(dh)dh.textContent=s.avatar&&s.avatarSource==="auto"
+   ?"✅ Avatar terdeteksi otomatis dari sesi Muse slot ini."
+   :s.detectDiag?"Deteksi avatar terakhir: "+s.detectDiag+" — buka slot, tunggu halaman Muse termuat, lalu kembali."
+   :"✨ Avatar & nama terdeteksi otomatis saat login · ketuk avatar untuk ganti manual";
  const bd=$("#detailBadge");bd.textContent=s.status==="Aktif"||s.status==="Login"?"Aktif":s.status;
  bd.style.background=s.status==="Limit"?"var(--danger)":s.status==="Istirahat"?"#92600a":s.status==="Belum login"?"#334155":"var(--green)";
  $("#detailName").value=s.name;$("#detailUrl").value=s.url;$("#detailStatus").value=s.status;$("#detailNote").value=s.note}
@@ -122,7 +130,8 @@ function markSlotActive(i,url){
 }
 /* Nama + avatar Muse terdeteksi dari sesi slot (APK). Yang sudah diatur
    manual tidak ditimpa; slot "Slot N" otomatis jadi nama Muse-nya. */
-function applyDetected(i,name,avatar){
+function applyDetected(i,name,avatar,diag){
+ const sl0=S.slots[i];if(sl0&&diag)sl0.detectDiag=String(diag).slice(0,200);
  const sl=S.slots[i];if(!sl)return;
  name=String(name||"").trim();
  if(name&&name.length<=40&&sl.nameSource!=="manual"&&
@@ -135,9 +144,9 @@ function applyDetected(i,name,avatar){
    sl.avatar=avatar;sl.avatarSource="auto";
  }
 }
-window.onSlotReturn=(slot,url,loggedIn,name,avatar)=>{
+window.onSlotReturn=(slot,url,loggedIn,name,avatar,diag)=>{
  const i=slot-1;pendingSlot=-1;
- if(loggedIn){applyDetected(i,name,avatar);markSlotActive(i,url)}
+ if(loggedIn){applyDetected(i,name,avatar,diag);markSlotActive(i,url)}
  else{const sl=S.slots[i];if(sl&&url&&sl.status!=="Belum login"){sl.url=url;save();renderSlots()}}
 };
 function settlePendingWeb(){
@@ -147,14 +156,15 @@ function settlePendingWeb(){
 }
 addEventListener("focus",settlePendingWeb);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)settlePendingWeb()});
-$("#openSlot").onclick=()=>{
- const i=S.selected,u=S.slots[i].url||"https://muse.ai";
+function openSlotSession(i){
+ const u=S.slots[i].url||"https://muse.ai";
  pendingSlot=i;pendingAt=Date.now();
  /* simpan URL tujuan supaya slot tidak kosong setelah login */
  if(!S.slots[i].url){S.slots[i].url=u;save()}
  if(window.Android&&Android.openSlot){Android.openSlot(i+1,u)}
  else{window.open(u,"senkumulti-slot-"+i,"noopener")}
-};
+}
+$("#openSlot").onclick=()=>openSlotSession(S.selected);
 
 /* talk */
 function renderTalk(){
@@ -301,7 +311,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.3.8",APP_VERSION_CODE=138;
+const APP_VERSION="1.3.9",APP_VERSION_CODE=139;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

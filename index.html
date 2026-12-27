@@ -60,7 +60,7 @@
   <div class="card detail" id="slotDetail">
     <div class="detail-head"><button class="back" data-goto="slots">‹</button><h3>Detail Akun</h3><span>⋮</span></div>
     <div class="detail-ring"><button type="button" class="detail-avatar" id="detailAvatar" aria-label="Ganti avatar dari galeri" title="Ketuk untuk ganti avatar dari galeri">?</button></div>
-    <p class="hint center avatar-hint">✨ Avatar &amp; nama terdeteksi otomatis saat login · ketuk avatar untuk ganti manual</p>
+    <p class="hint center avatar-hint" id="detectHint">✨ Avatar &amp; nama terdeteksi otomatis saat login · ketuk avatar untuk ganti manual</p>
     <button type="button" id="removeAvatarBtn" class="ghost-btn" hidden>Hapus avatar</button>
     <input id="avatarInput" type="file" accept="image/*" hidden>
     <div class="detail-name" id="detailTitle">Pilih slot</div>
@@ -166,7 +166,7 @@
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.3.8</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.3.9</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
   </div>
@@ -187,7 +187,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.3.8</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.3.9</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
