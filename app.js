@@ -26,7 +26,7 @@ function applyPlan(){
  $("#planSelect").value=S.plan;
  $("#planLabel").textContent=S.plan==="free"?"FREE · 10 slot + Broadcast":S.plan==="pro"?"PRO · semua fitur kebuka":"PRO BOS · semua fitur kebuka";
  $("#slotTitle").textContent=slotLimit()+" Slot Muse — tiap slot sesi Muse terpisah, login dibuka dari sesi Muse slot itu sendiri.";
- $("#premiumTitle").textContent=S.plan==="free"?"Free User":"Premium User";
+ $("#premiumTitle").textContent=S.plan==="free"?"Free User":"SenkuMulti Pro";
  $$(".panel").forEach(p=>{const tab=p.id.replace("tab-","");const locked=!isPro()&&PRO_TABS.includes(tab);
    p.classList.toggle("locked-panel",locked);
    let note=p.querySelector(".lock-note");
@@ -50,6 +50,14 @@ function renderSlots(){
    <span class="bar ${s.mana<25?"low":""}"><i style="width:${s.mana}%"></i></span></span>
    <span class="badge${bc}">${locked?"Pro":esc(badge)}</span><span class="dots">⋮</span></button>`}).join("");
  $("#slotCount").textContent=active+" aktif / "+lim+" slot";
+ $("#totalCount").textContent=active+" Akun";
+ const act=S.slots.map((s,i)=>({s,i})).filter(x=>x.i<lim&&(x.s.status==="Aktif"||x.s.status==="Login"));
+ $("#activeGrid").innerHTML=(act.length?act:S.slots.slice(0,4).map((s,i)=>({s,i}))).map(({s,i})=>
+  `<button class="active-card ${i===S.selected?"selected":""}" data-i="${i}">
+    <span class="avatar">${esc((s.name||"M")[0].toUpperCase())}</span><span class="green-dot"></span>
+    <b>${esc(s.name)}</b><small>Slot ${i+1} · mana ${s.mana}%</small></button>`).join("");
+ $$("#activeGrid .active-card").forEach(el=>el.onclick=()=>{S.selected=+el.dataset.i;save();renderSlots();
+   $("#slotDetail").scrollIntoView({behavior:"smooth"})});
  $$(".slot").forEach(el=>el.onclick=()=>{const i=+el.dataset.i;
    if(i>=slotLimit()){alert("Slot 11–20 khusus Pro bos.");return}
    S.selected=i;save();renderSlots();fillDetail()});
@@ -138,7 +146,7 @@ function gotoTab(tab){
   $$(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
   $$(".bottom-nav button").forEach(x=>x.classList.toggle("active",
     x.dataset.goto===tab||(tab==="add"&&x.dataset.goto==="slots")||
-    (["talk","broadcast","approve","bank"].includes(tab)&&x.dataset.goto==="more")));
+    (["talk","broadcast","bank","more"].includes(tab)&&x.dataset.goto==="approve")));
   window.scrollTo({top:0});
 }
 $$("[data-goto]").forEach(b=>b.onclick=()=>gotoTab(b.dataset.goto));
@@ -156,3 +164,10 @@ function renderAdd(){
     $("#slotDetail").scrollIntoView({behavior:"smooth"})});
   $$("#addGrid [data-goto]").forEach(b=>b.onclick=()=>gotoTab(b.dataset.goto));
 }
+
+/* detail action tiles (referensi baru) */
+$("#editSlotBtn").onclick=()=>$("#detailName").focus();
+$("#switchSlotBtn").onclick=()=>{S.selected=(S.selected+1)%slotLimit();save();renderSlots()};
+$("#deleteSlotBtn").onclick=()=>{if(confirm("Hapus akun slot ini? Sesi Muse-nya tidak ikut terhapus.")){
+  S.slots[S.selected]={name:"Slot "+(S.selected+1),url:"",status:"Belum login",note:"",mana:100,bonus:100};
+  save();renderSlots();renderMana()}};

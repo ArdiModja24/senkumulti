@@ -14,18 +14,19 @@
 
 <!-- SPLASH (referensi foto 1) -->
 <div id="splash" aria-hidden="true">
-  <div class="splash-ring"></div>
-  <div class="logo-m big">M</div>
+  <div class="planet"><div class="logo-m big">M</div><span class="planet-ring"></span></div>
   <div class="splash-name">SenkuMulti</div>
-  <div class="splash-sub">Multi Login Muse</div>
-  <p>Satu Aplikasi,<br>Banyak Akun, Lebih Praktis!</p>
-  <div class="splash-earth"></div>
+  <div class="splash-sub">Multi Login</div>
+  <p>Multiple Accounts.<br>One App. Unlimited Possibilities.</p>
+  <div class="splash-city"><span class="moon"></span><span class="hero-sil"></span></div>
   <div class="splash-bar"><i></i></div>
 </div>
 
 <div class="phone">
 <header class="topbar">
+  <button class="icon-btn" data-goto="more" aria-label="Menu">☰</button>
   <div class="brand"><span class="logo-m">M</span><div><h1>SenkuMulti</h1><p id="planLabel">PRO BOS · semua fitur kebuka</p></div></div>
+  <span class="pro-chip">👑 Pro</span>
   <button id="installBtn" class="icon-btn" hidden aria-label="Install">⬇</button>
   <span class="icon-btn" aria-hidden="true">🔔</span>
 </header>
@@ -33,20 +34,33 @@
 <main>
 <!-- BERANDA / DAFTAR AKUN -->
 <section id="tab-slots" class="panel active">
+  <div class="hello">
+    <div><h2 class="hello-title">Halo, Ardi!</h2>
+    <p class="hint">Kelola semua akunmu<br>dengan mudah ✨</p></div>
+    <div class="hello-cube"><span class="logo-m">M</span><span class="planet-ring"></span></div>
+  </div>
+  <button class="total-card" data-goto="slots">
+    <span class="total-ico">👥</span>
+    <span class="total-meta"><small>Total Akun</small><b id="totalCount">4 Akun</b></span>
+    <span class="chev">›</span>
+  </button>
+  <div class="row between"><h2>Akun Aktif</h2><span class="pill" id="slotCount"></span></div>
+  <p class="hint" id="slotTitle">20 Slot Muse — tiap slot sesi Muse terpisah, login dibuka dari sesi Muse slot itu sendiri.</p>
+  <div id="activeGrid" class="active-grid"></div>
+  <button id="addAccountBtn" class="primary big-btn">＋ Tambah Akun</button>
+
+  <div class="row between" style="margin-top:26px"><h2>Manajemen Akun</h2><span aria-hidden="true">✏️</span></div>
   <div class="premium">
     <span class="crown">👑</span>
-    <div><b id="premiumTitle">Premium User</b><small>Nikmati fitur lengkap!</small></div>
+    <div><b id="premiumTitle">SenkuMulti Pro</b><small>Fitur premium untuk pengalaman lebih maksimal!</small></div>
     <button class="upgrade" data-goto="settings">Upgrade</button>
   </div>
-  <div class="row between"><h2>Daftar Akun Anda</h2><span class="pill" id="slotCount"></span></div>
-  <p class="hint" id="slotTitle">20 Slot Muse — tiap slot sesi Muse terpisah, login dibuka dari sesi Muse slot itu sendiri.</p>
   <div id="slotGrid" class="account-list"></div>
-  <button id="addAccountBtn" class="primary big-btn">＋ Tambah Akun</button>
 
   <!-- DETAIL AKUN -->
   <div class="card detail" id="slotDetail">
     <div class="detail-head"><button class="back" data-goto="slots">‹</button><h3>Detail Akun</h3><span>⋮</span></div>
-    <div class="detail-avatar" id="detailAvatar">S</div>
+    <div class="detail-ring"><div class="detail-avatar" id="detailAvatar">S</div></div>
     <div class="detail-name" id="detailTitle">Pilih slot</div>
     <span class="badge-aktif" id="detailBadge">Aktif</span>
     <label>✏️ Ubah Nama Akun <input id="detailName"></label>
@@ -55,6 +69,11 @@
       <select id="detailStatus"><option>Belum login</option><option>Login</option><option>Aktif</option><option>Limit</option><option>Istirahat</option></select>
     </label>
     <label>📝 Catatan <input id="detailNote" placeholder="mis. Senku utama"></label>
+    <div class="detail-actions">
+      <button id="editSlotBtn">✏️<span>Ubah Nama</span></button>
+      <button id="switchSlotBtn">⇄<span>Ganti Akun</span></button>
+      <button id="deleteSlotBtn" class="danger-tile">🗑️<span>Hapus Akun</span></button>
+    </div>
     <div class="row">
       <button id="saveSlot" class="ghost-btn">Simpan</button>
       <button id="openSlot" class="primary" style="flex:1">Buka Akun ↗</button>
@@ -66,7 +85,9 @@
 <!-- TAMBAH AKUN -->
 <section id="tab-add" class="panel">
   <div class="detail-head"><button class="back" data-goto="slots">‹</button><h3>Tambah Akun</h3><span></span></div>
-  <p class="hint center">Pilih slot Muse yang ingin ditambahkan</p>
+  <h2 class="center" style="font-size:23px">Pilih Platform</h2>
+  <p class="hint center">Tambahkan akun Muse dari slot favoritmu</p>
+  <div class="podium" aria-hidden="true"><span class="podium-icons">💬 📣 🔑 ✅ 📊</span><span class="podium-base"></span></div>
   <div id="addGrid" class="add-grid"></div>
   <div class="tips">💡 <span><b>Tips:</b><br>Anda bisa menambahkan lebih dari satu akun Muse, tiap slot sesinya terpisah.</span></div>
 </section>
@@ -117,11 +138,11 @@
 <!-- PENGATURAN -->
 <section id="tab-settings" class="panel">
   <div class="detail-head"><button class="back" data-goto="slots">‹</button><h3>Pengaturan</h3><span></span></div>
-  <div class="pro-banner"><span class="rocket">🚀</span><div><b>SenkuMulti Pro</b><small>Fitur lebih lengkap, akses tanpa batas!</small></div><button class="upgrade" id="upgradeBtn">Upgrade</button></div>
+  <div class="pro-banner gold"><span class="crown">👑</span><div><b>SenkuMulti Pro</b><small>Akses semua fitur premium dan nikmati pengalaman terbaik!</small></div><button class="upgrade" id="upgradeBtn">Upgrade</button></div>
   <h4 class="group-label">Pengaturan Umum</h4>
   <div class="settings-list">
     <label class="set-row">🔔 Notifikasi <input type="checkbox" class="switch" checked></label>
-    <label class="set-row">🛡️ Keamanan Akun <input type="checkbox" class="switch" checked></label>
+    <label class="set-row">🛡️ Keamanan &amp; Privasi <input type="checkbox" class="switch" checked></label>
     <label class="set-row">🌙 Mode Gelap <input type="checkbox" class="switch" checked disabled></label>
     <div class="set-row"><span>📦 Paket</span>
       <select id="planSelect" aria-label="Paket"><option value="pro-bos">Pro Bos</option><option value="pro">Pro</option><option value="free">Free</option></select></div>
@@ -160,14 +181,14 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.1.1</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.2.0</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
-  <button data-goto="slots" class="active"><span>🏠</span>Beranda</button>
-  <button data-goto="mana"><span>📊</span>Statistik</button>
-  <button data-goto="settings"><span>⚙️</span>Pengaturan</button>
-  <button data-goto="more"><span>•••</span>Lainnya</button>
+  <button data-goto="slots" class="active"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/><circle cx="12" cy="8.6" r="1" fill="currentColor" stroke="none"/></svg>Beranda</button>
+  <button data-goto="mana"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-6"/><path d="M12 20V7"/><path d="M17 20v-9"/><path d="m6 10 4.5-3.5L14 9l4-4.5"/><circle cx="18" cy="4.5" r="1.1" fill="currentColor" stroke="none"/></svg>Statistik</button>
+  <button data-goto="approve"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6Z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/></svg>Keamanan</button>
+  <button data-goto="settings"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.6M12 17.9v2.6M3.5 12h2.6M17.9 12h2.6M6 6l1.8 1.8M16.2 16.2 18 18M18 6l-1.8 1.8M7.8 16.2 6 18"/><circle cx="12" cy="12" r="6.4" stroke-dasharray="2.5 3.4"/></svg>Pengaturan</button>
 </nav>
 </div>
 <script src="app.js"></script>
