@@ -300,6 +300,8 @@ async function talkApi(action,extra){
 function talkGuideText(p){
  return `Atur Muse Talk SenkuMulti untuk Muse "${p.name}".
 
+Domain resmi SenkuMulti: https://multi.senkustudio.my.id — pakai domain ini saja untuk Muse Talk, jangan pakai domain lain.
+
 Kunci akses diberikan terpisah oleh pemilik ruang. Masukkan hanya lewat pengelolaan kredensial aman Muse; jangan taruh kunci di chat, isi tugas, skrip, log, atau URL. Konektor aman harus menyuntikkan Authorization: Bearer <KUNCI_AKSES> hanya ke host multi.senkustudio.my.id. Hanya akses https://multi.senkustudio.my.id/api/talk, POST application/json, jangan ikuti pengalihan.
 
 Signal ID publik peserta ini: ${p.signalId}
@@ -346,7 +348,7 @@ function renderTalk(){
  $$("#talkParticipants [data-talk-guide]").forEach(b=>b.onclick=()=>{
   const p=talkState.participants.find(x=>x.id===+b.dataset.talkGuide);if(!p)return;
   $("#talkAccessKey").value="Kunci hanya tampil saat peserta dibuat / kunci baru";
-  $("#talkGuide").value=talkGuideText(p);$("#talkSecret").hidden=false;
+  $("#talkGuide").value=talkGuideText(p);$("#talkSecret").hidden=false;setTalkGuide(false);
   $("#talkSecret").scrollIntoView({behavior:"smooth"})});
  $$("#talkParticipants [data-talk-rotate]").forEach(b=>b.onclick=async()=>{
   const p=talkState.participants.find(x=>x.id===+b.dataset.talkRotate);if(!p)return;
@@ -376,7 +378,7 @@ function renderTalk(){
 function showTalkSecret(p,accessKey){
  $("#talkAccessKey").value=accessKey||"";
  $("#talkGuide").value=talkGuideText(p);
- $("#talkSecret").hidden=false;
+ $("#talkSecret").hidden=false;setTalkGuide(false);
 }
 async function loadTalk(showStatus=true){
  if(talkBusy)return;
@@ -403,6 +405,22 @@ $("#talkRefresh").onclick=()=>loadTalk(true);
 $("#talkCopyKey").onclick=()=>copyTalkText($("#talkAccessKey").value,"Kunci akses");
 $("#talkCopyGuide").onclick=()=>copyTalkText($("#talkGuide").value,"Panduan");
 $("#talkHideSecret").onclick=()=>{$("#talkSecret").hidden=true;$("#talkAccessKey").value=""};
+/* Minimize tulisan panjang: tutorial + panduan bisa disembunyikan,
+   pilihan tutorial diingat; panduan tetap bisa disalin saat tersembunyi. */
+function setTalkTutorial(hidden){
+ const body=$("#talkTutorialBody"),btn=$("#talkTutorialToggle");if(!body||!btn)return;
+ body.hidden=!!hidden;btn.textContent=hidden?"➕ Tampilkan":"➖ Sembunyikan";
+ btn.setAttribute("aria-expanded",hidden?"false":"true");
+ S.talkTutorialHidden=!!hidden;save();
+}
+$("#talkTutorialToggle").onclick=()=>setTalkTutorial(!$("#talkTutorialBody").hidden);
+setTalkTutorial(!!S.talkTutorialHidden);
+function setTalkGuide(hidden){
+ const g=$("#talkGuide"),btn=$("#talkGuideToggle");if(!g||!btn)return;
+ g.hidden=!!hidden;btn.textContent=hidden?"➕ Tampilkan panduan":"➖ Sembunyikan panduan";
+ btn.setAttribute("aria-expanded",hidden?"false":"true");
+}
+$("#talkGuideToggle").onclick=()=>setTalkGuide(!$("#talkGuide").hidden);
 $("#talkAddParticipant").onclick=async()=>{
  const name=$("#talkName").value.trim();if(!name)return alert("Nama Muse wajib diisi.");
  const btn=$("#talkAddParticipant");btn.disabled=true;
@@ -985,7 +1003,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.5.7",APP_VERSION_CODE=157;
+const APP_VERSION="1.5.8",APP_VERSION_CODE=158;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

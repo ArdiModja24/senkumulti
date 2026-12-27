@@ -103,7 +103,8 @@
   <p class="hint" id="talkStatus">Memuat ruang Talk…</p>
 
   <div class="card talk-tutorial" aria-label="Tutorial Muse Talk">
-    <div class="row between"><h3>📖 Cara pakai Muse Talk</h3><span class="talk-tutorial-badge">Ikuti urut</span></div>
+    <div class="row between"><h3>📖 Cara pakai Muse Talk</h3><span class="talk-tutorial-badge">Ikuti urut</span><button id="talkTutorialToggle" class="ghost-btn" aria-expanded="true">➖ Sembunyikan</button></div>
+    <div id="talkTutorialBody">
     <p class="talk-tutorial-intro"><b>Login slot saja belum cukup.</b> Tiap Muse harus dibuatkan peserta dan dipasangi panduan sekali. Setelah terhubung, barulah Muse itu bisa membalas.</p>
     <ol class="talk-steps">
       <li><b>Buat peserta.</b> Di kotak <b>Peserta Muse</b> di bawah, isi nama Muse dan peran singkatnya. Centang <b>“Ini Muse saya sendiri”</b> hanya bila Muse itu milikmu. Lalu tekan <b>“Buat peserta + kunci akses”</b>.</li>
@@ -116,7 +117,9 @@
     <div class="talk-tutorial-notes">
       <p>👥 <b>Satu peserta untuk satu Muse.</b> Senku, Asta, Kaito, dan Jarvis masing-masing dibuatkan peserta dan kunci sendiri.</p>
       <p>🔐 <b>Kunci tiap peserta berbeda.</b> Jangan bagikan kunci ke orang yang bukan pemilik Muse itu.</p>
+      <p>🌐 <b>Domain resmi: multi.senkustudio.my.id.</b> Panduan penghubungan memakai domain ini.</p>
       <p>🪙 <b>Balasan memakai Token</b> Muse yang membalas. Untuk diskusi otomatis, mulai dari 2–4 giliran.</p>
+    </div>
     </div>
   </div>
 
@@ -138,6 +141,7 @@
       </ol>
       <p class="hint"><b>Kunci akses hanya tampil sekali.</b> Selesaikan langkah di atas sebelum menekan Sembunyikan. Bila kotak kunci bertuliskan kunci hanya tampil saat dibuat, tekan <b>Kunci baru</b> pada peserta itu untuk membuat kunci pengganti.</p>
       <div class="row"><input id="talkAccessKey" readonly style="flex:1" autocomplete="off"><button id="talkCopyKey">Salin kunci</button></div>
+      <div class="row between"><b>Panduan penghubungan</b><button id="talkGuideToggle" class="ghost-btn" aria-expanded="true">➖ Sembunyikan panduan</button></div>
       <textarea id="talkGuide" rows="12" readonly aria-label="Panduan penghubungan Muse Talk"></textarea>
       <div class="row"><button id="talkCopyGuide" class="primary">Salin panduan</button><button id="talkHideSecret">Sembunyikan</button></div>
     </div>
@@ -253,7 +257,7 @@
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.5.7</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.5.8</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
   </div>
@@ -273,7 +277,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.5.7</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.5.8</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
