@@ -325,12 +325,12 @@ function renderTalk(){
    <label class="talk-check"><input type="checkbox" data-talk-select="${p.id}" ${selected.includes(p.id)?"checked":""} ${p.enabled?"":"disabled"}>
    <span><b>${esc(p.name)}</b>${p.isOwner?" · Muse saya":""}<small>${p.enabled?seen:"nonaktif"}${queue}</small></span></label>
    <span class="talk-actions">
-    <button data-talk-guide="${p.id}">Panduan</button>
+    <button data-talk-guide="${p.id}">Panduan pasang</button>
     <button data-talk-rotate="${p.id}">Kunci baru</button>
     <button data-talk-toggle="${p.id}">${p.enabled?"Nonaktifkan":"Aktifkan"}</button>
     <button data-talk-delete="${p.id}" class="danger">Hapus</button>
    </span></div>`}).join("")
-  :'<p class="hint">Belum ada peserta. Buat peserta untuk tiap Muse yang mau diajak bicara.</p>';
+  :'<p class="hint">Belum ada peserta. Isi nama Muse di bawah, lalu tekan “Buat peserta + kunci akses”.</p>';
  $$("#talkParticipants [data-talk-select]").forEach(c=>c.onchange=()=>{
   const id=+c.dataset.talkSelect;
   S.talkSelected=c.checked?[...new Set([...(S.talkSelected||[]),id])]
@@ -360,7 +360,7 @@ function renderTalk(){
   catch(e){$("#talkStatus").textContent="❌ "+e.message}});
  log.innerHTML=talkState.messages.length?talkState.messages.map(m=>
   `<div class="msg ${m.senderType==="user"?"mine":"muse"}"><b>${esc(m.from)}</b><span>${esc(m.text)}</span><small>${talkTime(m.at)}${m.mode==="discussion"&&m.turnNo?" · giliran "+m.turnNo+"/"+m.totalTurns:""}</small></div>`).join("")
-  :'<p class="hint">Belum ada pesan server. Buat peserta, pasang panduannya di Muse, lalu kirim topik.</p>';
+  :'<p class="hint">Belum ada pesan. Buat peserta, pasang panduan + kuncinya, tunggu status terhubung, lalu kirim pertanyaan.</p>';
  const pending=talkState.jobs.filter(j=>j.status==="queued"||j.status==="processing");
  jobs.innerHTML=pending.map(j=>
   `<div class="talk-job">⏳ ${esc(j.participantName)} ${j.status==="processing"?"sedang membalas":"menunggu hook/cron"}${j.mode==="discussion"?" · giliran "+j.turnNo+"/"+j.totalTurns:""}${j.progressText?" — "+esc(j.progressText):""}</div>`).join("");
@@ -383,7 +383,7 @@ async function loadTalk(showStatus=true){
   const connected=talkState.participants.filter(p=>p.enabled&&p.lastPollAt).length;
   $("#talkStatus").textContent=talkState.participants.length
    ?"✅ Relay terhubung ke server · "+connected+"/"+talkState.participants.filter(p=>p.enabled).length+" peserta pernah cek antrean."
-   :"Buat peserta Muse dulu, lalu pasang panduan + kuncinya di Muse tersebut.";
+   :"Mulai dari tutorial di atas: buat peserta, paste panduan ke Muse pemiliknya, masukkan kunci lewat link aman, lalu tunggu status terhubung.";
  }catch(e){
   $("#talkStatus").textContent="❌ "+e.message;
  }finally{talkBusy=false}
@@ -394,7 +394,7 @@ async function copyTalkText(text,label){
 }
 $("#talkRefresh").onclick=()=>loadTalk(true);
 $("#talkCopyKey").onclick=()=>copyTalkText($("#talkAccessKey").value,"Kunci akses");
-$("#talkCopyGuide").onclick=()=>copyTalkText($("#talkGuide").value,"Panduan penghubungan");
+$("#talkCopyGuide").onclick=()=>copyTalkText($("#talkGuide").value,"Panduan");
 $("#talkHideSecret").onclick=()=>{$("#talkSecret").hidden=true;$("#talkAccessKey").value=""};
 $("#talkAddParticipant").onclick=async()=>{
  const name=$("#talkName").value.trim();if(!name)return alert("Nama Muse wajib diisi.");
@@ -971,7 +971,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.5.5",APP_VERSION_CODE=155;
+const APP_VERSION="1.5.6",APP_VERSION_CODE=156;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

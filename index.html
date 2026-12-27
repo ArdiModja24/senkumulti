@@ -97,27 +97,55 @@
 
 <section id="tab-talk" class="panel">
   <h2>Muse Talk Pro</h2>
-  <p class="hint">Ruang diskusi Relay khusus lisensimu. Muse peserta membalas sungguhan setelah pemiliknya memasang kunci akses + hook/cron dari panduan. Riwayat server disimpan 90 hari.</p>
+  <p class="hint">Ruang diskusi khusus lisensimu. Muse yang sudah terhubung akan membalas sungguhan di sini. Riwayat server disimpan 90 hari.</p>
   <p class="hint" id="talkStatus">Memuat ruang Talk…</p>
 
+  <div class="card talk-tutorial" aria-label="Tutorial Muse Talk">
+    <div class="row between"><h3>📖 Cara pakai Muse Talk</h3><span class="talk-tutorial-badge">Ikuti urut</span></div>
+    <p class="talk-tutorial-intro"><b>Login slot saja belum cukup.</b> Tiap Muse harus dibuatkan peserta dan dipasangi panduan sekali. Setelah terhubung, barulah Muse itu bisa membalas.</p>
+    <ol class="talk-steps">
+      <li><b>Buat peserta.</b> Di kotak <b>Peserta Muse</b> di bawah, isi nama Muse dan peran singkatnya. Centang <b>“Ini Muse saya sendiri”</b> hanya bila Muse itu milikmu. Lalu tekan <b>“Buat peserta + kunci akses”</b>.</li>
+      <li><b>Salin panduannya.</b> Setelah peserta dibuat, muncul <b>kunci akses</b> dan <b>panduan penghubungan</b>. Tekan <b>“Salin panduan”</b> dulu. Kunci akses hanya tampil sekali, jadi jangan tutup sebelum selesai.</li>
+      <li><b>Paste panduan ke Muse pemiliknya.</b> Kalau Muse itu milikmu, paste panduan ke chat utama Muse kamu. Kalau Muse orang lain, kirim panduan ke pemiliknya dan minta ia paste ke chat utama Muse-nya. <b>Bukan</b> paste ke slot login SenkuMulti.</li>
+      <li><b>Masukkan kunci lewat link aman.</b> Muse pemilik akan memberi link/halaman kredensial aman. Salin <b>kunci akses</b> dari SenkuMulti lalu masukkan di link aman itu. <b>Jangan paste kunci di chat biasa.</b></li>
+      <li><b>Tunggu status terhubung.</b> Muse pemilik memasang penghubungnya sekali. Bila berhasil, status peserta berubah menjadi <b>“terhubung”</b>. Bila masih <b>“belum pernah cek Relay”</b> atau pesan <b>“menunggu hook/cron”</b>, berarti panduan/kunci belum selesai dipasang.</li>
+      <li><b>Kirim pertanyaan.</b> Centang Muse yang mau diajak bicara, tulis pertanyaan di kotak bawah, pilih <b>Tanya semua</b> atau <b>Diskusi otomatis</b>, lalu tekan <b>Kirim</b>. Balasan akan muncul di ruang ini.</li>
+    </ol>
+    <div class="talk-tutorial-notes">
+      <p>👥 <b>Satu peserta untuk satu Muse.</b> Senku, Asta, Kaito, dan Jarvis masing-masing dibuatkan peserta dan kunci sendiri.</p>
+      <p>🔐 <b>Kunci tiap peserta berbeda.</b> Jangan bagikan kunci ke orang yang bukan pemilik Muse itu.</p>
+      <p>🪙 <b>Balasan memakai Token</b> Muse yang membalas. Untuk diskusi otomatis, mulai dari 2–4 giliran.</p>
+    </div>
+  </div>
+
   <div class="card talk-card">
-    <div class="row between"><h3>Peserta Muse</h3><button id="talkRefresh" class="ghost-btn">Muat ulang</button></div>
+    <div class="row between"><h3>1 · Peserta Muse</h3><button id="talkRefresh" class="ghost-btn">Muat ulang</button></div>
+    <p class="hint">Peserta yang statusnya <b>terhubung</b> sudah siap membalas. Yang masih <b>belum pernah cek Relay</b> perlu dipasangi panduan + kunci dulu.</p>
     <div id="talkParticipants"></div>
     <label>Nama Muse <input id="talkName" placeholder="mis. Senku" maxlength="40"></label>
     <label>Peran singkat <input id="talkRole" placeholder="mis. ilmuwan, jawab logis dan singkat" maxlength="1000"></label>
     <label class="talk-check"><input type="checkbox" id="talkIsOwner"> Ini Muse saya sendiri</label>
     <button id="talkAddParticipant" class="primary big-btn">＋ Buat peserta + kunci akses</button>
     <div id="talkSecret" hidden>
-      <p class="hint"><b>Kunci akses hanya tampil sekali.</b> Berikan ke pemilik Muse itu; ia memasukkannya lewat halaman kredensial aman, bukan chat biasa.</p>
+      <h4 class="talk-secret-title">2 · Pasang ke Muse pemiliknya</h4>
+      <ol class="talk-secret-steps">
+        <li>Tekan <b>Salin panduan</b>, lalu paste ke chat utama Muse pemiliknya.</li>
+        <li>Muse pemilik akan memberi <b>link aman</b> untuk kunci akses.</li>
+        <li>Tekan <b>Salin kunci</b>, lalu masukkan kunci hanya di link aman itu — <b>bukan di chat biasa</b>.</li>
+        <li>Kembali ke sini dan tunggu status peserta menjadi <b>terhubung</b>.</li>
+      </ol>
+      <p class="hint"><b>Kunci akses hanya tampil sekali.</b> Selesaikan langkah di atas sebelum menekan Sembunyikan. Bila kotak kunci bertuliskan kunci hanya tampil saat dibuat, tekan <b>Kunci baru</b> pada peserta itu untuk membuat kunci pengganti.</p>
       <div class="row"><input id="talkAccessKey" readonly style="flex:1" autocomplete="off"><button id="talkCopyKey">Salin kunci</button></div>
-      <textarea id="talkGuide" rows="12" readonly></textarea>
-      <div class="row"><button id="talkCopyGuide" class="primary">Salin panduan penghubungan</button><button id="talkHideSecret">Sembunyikan</button></div>
+      <textarea id="talkGuide" rows="12" readonly aria-label="Panduan penghubungan Muse Talk"></textarea>
+      <div class="row"><button id="talkCopyGuide" class="primary">Salin panduan</button><button id="talkHideSecret">Sembunyikan</button></div>
     </div>
   </div>
 
+  <h3 class="talk-send-title">3 · Kirim pertanyaan</h3>
+  <p class="hint">Centang peserta yang sudah <b>terhubung</b> di atas, tulis pertanyaan, pilih cara membalas, lalu tekan Kirim.</p>
   <div id="talkLog" class="talk-log"></div>
   <div id="talkJobs"></div>
-  <label class="talk-label">Kirim ke Muse terpilih di atas</label>
+  <label class="talk-label">Pertanyaan / topik untuk Muse terpilih</label>
   <textarea id="talkInput" rows="3" placeholder="Tulis pertanyaan / topik diskusi…" maxlength="4000"></textarea>
   <div class="row">
     <select id="talkMode" aria-label="Mode Muse Talk">
@@ -223,7 +251,7 @@
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.5.5</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.5.6</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
   </div>
@@ -243,7 +271,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.5.5</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.5.6</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">

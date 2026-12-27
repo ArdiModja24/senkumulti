@@ -258,8 +258,31 @@ body[data-theme=mint] input[type=range]{accent-color:var(--mint)}
  font-size:24px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dots-btn:active{background:var(--card2);color:var(--cyan)}
 
-/* Muse Talk Pro Relay v1.5.0 */
+/* Muse Talk Pro Relay v1.5.0 + tutorial user friendly v1.5.6 */
 .talk-card{margin-top:14px}.talk-card h3{margin:0}
+.talk-tutorial{margin-top:14px;border-color:color-mix(in srgb,var(--cyan) 55%,var(--line));
+ background:linear-gradient(160deg,color-mix(in srgb,var(--cyan) 10%,var(--card)),var(--card))}
+.talk-tutorial h3{margin:0;font-size:19px}
+.talk-tutorial-badge{flex:0 0 auto;padding:5px 10px;border:1px solid var(--cyan);border-radius:999px;
+ color:var(--cyan);font-size:12px;font-weight:800}
+.talk-tutorial-intro{margin:12px 0 4px;line-height:1.55;color:var(--text)}
+.talk-steps{list-style:none;counter-reset:talk-step;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.talk-steps li{counter-increment:talk-step;position:relative;padding:12px 12px 12px 52px;
+ border:1px solid var(--line);border-radius:15px;background:color-mix(in srgb,var(--card2) 82%,transparent);
+ line-height:1.55;color:var(--muted)}
+.talk-steps li::before{content:counter(talk-step);position:absolute;left:12px;top:11px;
+ width:29px;height:29px;display:grid;place-items:center;border-radius:50%;
+ background:linear-gradient(135deg,var(--teal,#14b8a6),var(--mint,#2ee6a8));
+ color:#04251d;font-weight:900}
+.talk-steps b{color:var(--text)}
+.talk-tutorial-notes{display:grid;gap:8px;margin-top:12px}
+.talk-tutorial-notes p{margin:0;padding:10px 12px;border-radius:13px;background:var(--card2);
+ color:var(--muted);line-height:1.5}
+.talk-tutorial-notes b{color:var(--text)}
+.talk-secret-title{margin:0 0 8px;font-size:17px;color:var(--gold)}
+.talk-secret-steps{margin:0 0 10px;padding-left:22px;color:var(--muted);line-height:1.6}
+.talk-secret-steps b{color:var(--text)}
+.talk-send-title{margin:22px 0 4px;font-size:19px}
 .talk-participant{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;
  background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px;margin:9px 0}
 .talk-participant.off{opacity:.55}
