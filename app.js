@@ -4,7 +4,7 @@ const KEY="senkumulti_v1";
 const PRO_TABS=["talk","approve","bank","mana"];
 const FENCE=["Pembayaran / checkout","Hapus data / file","Password & kode OTP","Transfer crystal / uang","Login akun baru","Ubah aturan keamanan"];
 const APPROVE_CATS=["Baca file & catatan","Cari web / riset","Buat draft teks","Render gambar","Jalankan tes lokal","Kirim pesan grup Kerajaan Sains"];
-function emptySlot(i){return{name:"Slot "+(i+1),url:"",status:"Belum login",note:"",mana:100,bonus:100,avatar:"",nameSource:"",avatarSource:"",detectedName:""}}
+function emptySlot(i){return{name:"Slot "+(i+1),url:"",status:"Belum login",note:"",mana:100,bonus:100,avatar:"",nameSource:"",avatarSource:"",detectedName:"",avatarDetectVersion:0}}
 function defaults(){return{
  plan:"free",theme:"mint",selected:0,cleanV133:true,
  slots:Array.from({length:20},(_,i)=>emptySlot(i)),
@@ -39,6 +39,15 @@ let migrated135=false;
 S.slots.forEach(sl=>{if(sl.url&&sl.status==="Belum login"){sl.status="Aktif";migrated135=true}});
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 if(migrated135)save();
+/* v1.4.0: avatar otomatis dari deteksi lama bisa berupa logo/ikon
+   generik (bukan avatar Muse asli). Bersihkan sekali supaya slot
+   mendeteksi ulang dengan aturan ketat; avatar manual tidak disentuh,
+   nama otomatis yang sudah benar dipertahankan. */
+if(!S.cleanV140){
+ S.slots.forEach(sl=>{if(sl.avatarSource==="auto"){sl.avatar="";sl.avatarSource="";sl.avatarDetectVersion=0}});
+ S.cleanV140=true;
+ try{save()}catch{}
+}
 const isPro=()=>S.plan!=="free";
 const slotLimit=()=>isPro()?20:10;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -61,7 +70,8 @@ function applyPlan(){
 $("#themeSelect").onchange=e=>{S.theme=e.target.value;document.body.dataset.theme=S.theme;save()};
 
 /* slots */
-const avatarSrc=s=>s.avatar&&(s.avatar.startsWith("data:image/")||s.avatar.startsWith("https://"))?s.avatar:"";
+const GENERIC_AVATAR=/logo|favicon|icon|brand|wordmark|placeholder|default|generic|monogram|silhouette|sprite|emoji|\.svg(\?|#|$)/i;
+const avatarSrc=s=>s.avatar&&!GENERIC_AVATAR.test(s.avatar)&&(s.avatar.startsWith("data:image/")||s.avatar.startsWith("https://"))?s.avatar:"";
 function avatarHTML(s){return avatarSrc(s)
  ?`<span class="avatar has-img"><img src="${esc(avatarSrc(s))}" alt=""></span>`
  :`<span class="avatar">${esc((s.name||"M")[0].toUpperCase())}</span>`}
@@ -140,8 +150,9 @@ function applyDetected(i,name,avatar,diag){
  }
  avatar=String(avatar||"");
  if(avatar&&avatar.length<=450000&&sl.avatarSource!=="manual"&&
+    !GENERIC_AVATAR.test(avatar)&&
     (avatar.startsWith("data:image/")||avatar.startsWith("https://"))){
-   sl.avatar=avatar;sl.avatarSource="auto";
+   sl.avatar=avatar;sl.avatarSource="auto";sl.avatarDetectVersion=140;
  }
 }
 window.onSlotReturn=(slot,url,loggedIn,name,avatar,diag)=>{
@@ -311,7 +322,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.3.9",APP_VERSION_CODE=139;
+const APP_VERSION="1.4.0",APP_VERSION_CODE=140;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

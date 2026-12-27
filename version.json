@@ -1,9 +1,9 @@
 {
   "app": "SenkuMulti",
-  "versionName": "1.3.9",
-  "versionCode": 139,
+  "versionName": "1.4.0",
+  "versionCode": 140,
   "apkUrl": "https://senkumulti.vercel.app/SenkuMulti.apk",
-  "sha256": "e4b421a7a578dfd3782bb489b44b4bfe5a50dc90bf0c5c86bc84b86da6a51519",
-  "size": 922563,
-  "notes": "Baru: klik kartu slot langsung masuk akun/sesi Muse (ketuk ⋮ untuk detail). Avatar & nama Muse terdeteksi otomatis lebih kuat: deteksi berulang sampai profil termuat, avatar sidebar/header, URL relatif/blob, dan profil tersimpan. Bila belum ketemu, detail slot menampilkan hasil deteksi terakhir."
+  "sha256": "fd24906188dddc19bb0247db40407159f12871e311d9aa1ad9faedf9ec5febe7",
+  "size": 926659,
+  "notes": "Baru: avatar Muse asli, bukan logo generik. Deteksi menolak SVG/logo/ikon/default dan gambar flat khas logo, lalu mencari avatar dari profil tersimpan, API profil, dan elemen avatar dekat nama Muse. Avatar otomatis lama yang salah dibersihkan sekali untuk deteksi ulang; avatar manual aman. Buka slot, tunggu halaman Muse termuat, lalu kembali."
 }
