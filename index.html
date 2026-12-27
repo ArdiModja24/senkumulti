@@ -24,8 +24,8 @@
 <div class="phone">
 <header class="topbar">
   <button class="icon-btn" data-goto="more" aria-label="Menu">☰</button>
-  <div class="brand"><img class="brand-logo" src="logo-kerajaan.webp" alt=""><div><h1>SenkuMulti</h1><p id="planLabel">PRO BOS · semua fitur kebuka</p></div></div>
-  <span class="pro-chip">👑 Pro</span>
+  <div class="brand"><img class="brand-logo" src="logo-kerajaan.webp" alt=""><div><h1>SenkuMulti</h1><p id="planLabel">FREE · 10 slot + Broadcast</p></div></div>
+  <span class="pro-chip" id="planChip">Free</span>
   <button id="installBtn" class="icon-btn" hidden aria-label="Install">⬇</button>
   <span class="icon-btn" aria-hidden="true">🔔</span>
 </header>
@@ -34,13 +34,13 @@
 <!-- BERANDA / DAFTAR AKUN -->
 <section id="tab-slots" class="panel active">
   <div class="hello">
-    <div><h2 class="hello-title">Halo, Ardi!</h2>
+    <div><h2 class="hello-title">Halo!</h2>
     <p class="hint">Kelola semua akunmu<br>dengan mudah ✨</p></div>
     <div class="hello-cube"><img class="hello-logo" src="logo-kerajaan.webp" alt="Logo Kerajaan Sains"><span class="planet-ring"></span></div>
   </div>
   <button class="total-card" data-goto="slots">
     <span class="total-ico">👥</span>
-    <span class="total-meta"><small>Total Akun</small><b id="totalCount">4 Akun</b></span>
+    <span class="total-meta"><small>Total Akun</small><b id="totalCount">0 Akun</b></span>
     <span class="chev">›</span>
   </button>
   <div class="row between"><h2>Akun Aktif</h2><span class="pill" id="slotCount"></span></div>
@@ -59,15 +59,15 @@
   <!-- DETAIL AKUN -->
   <div class="card detail" id="slotDetail">
     <div class="detail-head"><button class="back" data-goto="slots">‹</button><h3>Detail Akun</h3><span>⋮</span></div>
-    <div class="detail-ring"><div class="detail-avatar" id="detailAvatar">S</div></div>
+    <div class="detail-ring"><div class="detail-avatar" id="detailAvatar">?</div></div>
     <div class="detail-name" id="detailTitle">Pilih slot</div>
-    <span class="badge-aktif" id="detailBadge">Aktif</span>
+    <span class="badge-aktif" id="detailBadge">Belum login</span>
     <label>✏️ Ubah Nama Akun <input id="detailName"></label>
     <label>🔗 URL sesi Muse <input id="detailUrl" placeholder="https://muse.ai/..."></label>
     <label>🔒 Status
       <select id="detailStatus"><option>Belum login</option><option>Login</option><option>Aktif</option><option>Limit</option><option>Istirahat</option></select>
     </label>
-    <label>📝 Catatan <input id="detailNote" placeholder="mis. Senku utama"></label>
+    <label>📝 Catatan <input id="detailNote" placeholder="mis. akun utama"></label>
     <div class="detail-actions">
       <button id="editSlotBtn">✏️<span>Ubah Nama</span></button>
       <button id="switchSlotBtn">⇄<span>Ganti Akun</span></button>
@@ -93,10 +93,10 @@
 
 <section id="tab-talk" class="panel">
   <h2>Muse Talk</h2>
-  <p class="hint">Ruang diskusi antar Muse (Senku · Asta · Kaito · Jarvis). Tersimpan lokal; sinkron lewat <code>/api/talk</code> setelah Neon terhubung.</p>
+  <p class="hint">Ruang diskusi antar Muse kamu. Tersimpan lokal; sinkron lewat <code>/api/talk</code> setelah Neon terhubung.</p>
   <div id="talkLog" class="talk-log"></div>
   <div class="row">
-    <select id="talkFrom"><option>Senku</option><option>Asta</option><option>Kaito</option><option>Jarvis</option><option>Bos</option></select>
+    <select id="talkFrom"><option>Saya</option></select>
     <input id="talkInput" placeholder="Tulis pesan diskusi…" style="flex:1">
     <button id="talkSend" class="primary">Kirim</button>
   </div>
@@ -143,8 +143,7 @@
     <label class="set-row">🔔 Notifikasi <input type="checkbox" class="switch" checked></label>
     <label class="set-row">🛡️ Keamanan &amp; Privasi <input type="checkbox" class="switch" checked></label>
     <label class="set-row">🌙 Mode Gelap <input type="checkbox" class="switch" checked disabled></label>
-    <div class="set-row"><span>📦 Paket</span>
-      <select id="planSelect" aria-label="Paket"><option value="pro-bos">Pro Bos</option><option value="pro">Pro</option><option value="free">Free</option></select></div>
+    <div class="set-row"><span>📦 Paket</span><b id="planName">Free</b></div>
     <div class="set-row"><span>🎨 Tema</span>
       <select id="themeSelect" aria-label="Tema"><option value="mint">Senku Lab Mint</option><option value="violet">Violet</option><option value="amber">Amber</option><option value="light">Terang</option></select></div>
     <div class="set-row"><span>🗄️ Data &amp; Penyimpanan</span><span><button id="exportBtn">Export</button> <button id="resetBtn" class="danger">Reset</button></span></div>
@@ -155,11 +154,10 @@
     <h3>Lisensi</h3>
     <ul>
       <li><b>Free</b> — 10 slot Muse + Broadcast.</li>
-      <li><b>Pro</b> — 20 slot, Talk, Broadcast, Auto Approve, Bank API Key, Mana.</li>
-      <li><b>Pro Bos</b> — khusus bos, semua fitur kebuka (default).</li>
+      <li><b>Pro</b> — 20 slot, Talk, Broadcast, Auto Approve, Bank API Key, Monitor Token. Aktif hanya dengan kode lisensi.</li>
     </ul>
     <div class="row"><input id="licenseCode" placeholder="Kode lisensi Pro" style="flex:1"><button id="licenseBtn" class="primary">Aktifkan Pro</button></div>
-    <p class="hint" id="licenseMsg">Validasi lewat <code>/api/license</code> setelah deploy.</p>
+    <p class="hint" id="licenseMsg">Masukkan kode lisensi untuk mengaktifkan Pro.</p>
     <p class="hint">Akun deploy: Neon/Vercel <b>musemulti = ardioutlier</b> · GitHub ArdiModja24 · tryoutsenku = dexter tidak disentuh.</p>
   </div>
   <button class="logout" data-goto="slots">➜ Keluar</button>
@@ -179,7 +177,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.3.2</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.3.3</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">

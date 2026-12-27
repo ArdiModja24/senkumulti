@@ -4,17 +4,27 @@ const KEY="senkumulti_v1";
 const PRO_TABS=["talk","approve","bank","mana"];
 const FENCE=["Pembayaran / checkout","Hapus data / file","Password & kode OTP","Transfer crystal / uang","Login akun baru","Ubah aturan keamanan"];
 const APPROVE_CATS=["Baca file & catatan","Cari web / riset","Buat draft teks","Render gambar","Jalankan tes lokal","Kirim pesan grup Kerajaan Sains"];
-const NAMES=["Senku","Asta","Kaito","Jarvis"];
+function emptySlot(i){return{name:"Slot "+(i+1),url:"",status:"Belum login",note:"",mana:100,bonus:100}}
 function defaults(){return{
- plan:"pro-bos",theme:"mint",selected:0,
- slots:Array.from({length:20},(_,i)=>({name:i<4?NAMES[i]:"Slot "+(i+1),url:"",status:i<4?"Aktif":"Belum login",note:i===0?"Muse utama bos":"",mana:i===0?20:i<4?50:100,bonus:i===0?99:100})),
- talk:[{from:"Senku",text:"Muse Talk siap. Asta, Kaito, Jarvis — diskusi di sini ya!",at:Date.now()}],
+ plan:"free",theme:"mint",selected:0,cleanV133:true,
+ slots:Array.from({length:20},(_,i)=>emptySlot(i)),
+ talk:[],
  broadcast:[],approve:Object.fromEntries(APPROVE_CATS.map(c=>[c,false])),
  bank:{salt:null,items:[]}
 }}
 let S; try{S=JSON.parse(localStorage.getItem(KEY))||defaults()}catch{S=defaults()}
 if(!S.slots||S.slots.length!==20)S=defaults();
 delete S.stock; /* fitur Stok Konten dihapus atas perintah bos */
+/* v1.3.3: bersihkan data contoh lama (akun bawaan + pesan Talk bawaan)
+   dari install lama, tanpa menghapus slot yang sudah diisi pengguna (ada URL). */
+if(!S.cleanV133){
+ const seedNames=["Senku","Asta","Kaito","Jarvis"];
+ S.slots=S.slots.map((sl,i)=>(seedNames.includes(sl.name)&&!sl.url)?emptySlot(i):sl);
+ if(Array.isArray(S.talk))S.talk=S.talk.filter(m=>!(seedNames.includes(m.from)&&String(m.text||"").startsWith("Muse Talk siap.")));
+ if(!S.licenseActivated&&S.plan!=="free")S.plan="free"; /* paket lama dipilih bebas, bukan lisensi */
+ S.cleanV133=true;
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+}
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const isPro=()=>S.plan!=="free";
 const slotLimit=()=>isPro()?20:10;
@@ -23,8 +33,9 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 /* tabs + gating */
 $$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.classList.toggle("active",x===b));$$(".panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+b.dataset.tab))});
 function applyPlan(){
- $("#planSelect").value=S.plan;
- $("#planLabel").textContent=S.plan==="free"?"FREE · 10 slot + Broadcast":S.plan==="pro"?"PRO · semua fitur kebuka":"PRO BOS · semua fitur kebuka";
+ $("#planLabel").textContent=S.plan==="free"?"FREE · 10 slot + Broadcast":"PRO · semua fitur kebuka";
+ $("#planChip").textContent=S.plan==="free"?"Free":"👑 Pro";
+ $("#planName").textContent=S.plan==="free"?"Free":"Pro";
  $("#slotTitle").textContent=slotLimit()+" Slot Muse — tiap slot sesi Muse terpisah, login dibuka dari sesi Muse slot itu sendiri.";
  $("#premiumTitle").textContent=S.plan==="free"?"Free User":"SenkuMulti Pro";
  $$(".panel").forEach(p=>{const tab=p.id.replace("tab-","");const locked=!isPro()&&PRO_TABS.includes(tab);
@@ -34,7 +45,6 @@ function applyPlan(){
    if(!locked&&note)note.remove();});
  renderSlots();renderMana();
 }
-$("#planSelect").onchange=e=>{S.plan=e.target.value;save();applyPlan()};
 $("#themeSelect").onchange=e=>{S.theme=e.target.value;document.body.dataset.theme=S.theme;save()};
 
 /* slots */
@@ -52,14 +62,15 @@ function renderSlots(){
  $("#slotCount").textContent=active+" aktif / "+lim+" slot";
  $("#totalCount").textContent=active+" Akun";
  const act=S.slots.map((s,i)=>({s,i})).filter(x=>x.i<lim&&(x.s.status==="Aktif"||x.s.status==="Login"));
- $("#activeGrid").innerHTML=(act.length?act:S.slots.slice(0,4).map((s,i)=>({s,i}))).map(({s,i})=>
+ $("#activeGrid").innerHTML=act.length?act.map(({s,i})=>
   `<button class="active-card ${i===S.selected?"selected":""}" data-i="${i}">
     <span class="avatar">${esc((s.name||"M")[0].toUpperCase())}</span><span class="green-dot"></span>
-    <b>${esc(s.name)}</b><small>Slot ${i+1} · mana ${s.mana}%</small></button>`).join("");
+    <b>${esc(s.name)}</b><small>Slot ${i+1} · mana ${s.mana}%</small></button>`).join("")
+  :'<p class="hint">Belum ada akun aktif. Tambah akun untuk mulai.</p>';
  $$("#activeGrid .active-card").forEach(el=>el.onclick=()=>{S.selected=+el.dataset.i;save();renderSlots();
    $("#slotDetail").scrollIntoView({behavior:"smooth"})});
  $$(".slot").forEach(el=>el.onclick=()=>{const i=+el.dataset.i;
-   if(i>=slotLimit()){alert("Slot 11–20 khusus Pro bos.");return}
+   if(i>=slotLimit()){alert("Slot 11–20 khusus Pro.");return}
    S.selected=i;save();renderSlots();fillDetail()});
  fillDetail();
 }
@@ -68,11 +79,17 @@ function fillDetail(){const s=S.slots[S.selected];$("#detailTitle").textContent=
  const bd=$("#detailBadge");bd.textContent=s.status==="Aktif"||s.status==="Login"?"Aktif":s.status;
  bd.style.background=s.status==="Limit"?"var(--danger)":s.status==="Istirahat"?"#92600a":s.status==="Belum login"?"#334155":"var(--green)";
  $("#detailName").value=s.name;$("#detailUrl").value=s.url;$("#detailStatus").value=s.status;$("#detailNote").value=s.note}
-$("#saveSlot").onclick=()=>{Object.assign(S.slots[S.selected],{name:$("#detailName").value||"Slot",url:$("#detailUrl").value.trim(),status:$("#detailStatus").value,note:$("#detailNote").value});save();renderSlots();renderMana()};
-$("#openSlot").onclick=()=>{const u=S.slots[S.selected].url||"https://muse.ai";window.open(u,"senkumulti-slot-"+S.selected,"noopener")};
+$("#saveSlot").onclick=()=>{Object.assign(S.slots[S.selected],{name:$("#detailName").value||"Slot",url:$("#detailUrl").value.trim(),status:$("#detailStatus").value,note:$("#detailNote").value});save();renderSlots();renderMana();renderTalk()};
+$("#openSlot").onclick=()=>{const u=S.slots[S.selected].url||"https://muse.ai";if(window.Android&&Android.openSlot){Android.openSlot(S.selected+1,u)}else{window.open(u,"senkumulti-slot-"+S.selected,"noopener")}};
 
 /* talk */
-function renderTalk(){$("#talkLog").innerHTML=S.talk.map(m=>`<div class="msg"><b>${esc(m.from)}</b> ${esc(m.text)}<small>${new Date(m.at).toLocaleString("id-ID")}</small></div>`).join("");$("#talkLog").scrollTop=1e9}
+function renderTalk(){
+ const sel=$("#talkFrom"),cur=sel.value;
+ sel.innerHTML='<option>Saya</option>'+S.slots.slice(0,slotLimit()).map(s=>`<option>${esc(s.name)}</option>`).join("");
+ if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+ $("#talkLog").innerHTML=S.talk.length?S.talk.map(m=>`<div class="msg"><b>${esc(m.from)}</b> ${esc(m.text)}<small>${new Date(m.at).toLocaleString("id-ID")}</small></div>`).join("")
+  :'<p class="hint">Belum ada pesan. Mulai diskusi di sini.</p>';
+ $("#talkLog").scrollTop=1e9}
 $("#talkSend").onclick=async()=>{const t=$("#talkInput").value.trim();if(!t)return;
  const m={from:$("#talkFrom").value,text:t,at:Date.now()};S.talk.push(m);$("#talkInput").value="";save();renderTalk();
  try{await fetch("/api/talk",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(m)})}catch{}};
@@ -123,10 +140,11 @@ function renderMana(){$("#manaList").innerHTML=S.slots.slice(0,slotLimit()).map(
 
 /* settings */
 $("#licenseBtn").onclick=async()=>{const code=$("#licenseCode").value.trim();if(!code)return;
- let ok=false;try{const r=await fetch("/api/license",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code})});ok=r.ok&&(await r.json()).pro}catch{}
- if(!ok&&code==="SENKU-PRO-DEMO")ok=true;
- if(ok){S.plan="pro";save();applyPlan();$("#licenseMsg").textContent="✅ Pro aktif."}
+ const base=location.hostname?"":"https://senkumulti.vercel.app";
+ let data=null;try{const r=await fetch(base+"/api/license",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code})});if(r.ok)data=await r.json()}catch{}
+ if(data&&data.pro){S.plan=data.plan==="pro-bos"?"pro-bos":"pro";S.licenseActivated=true;save();applyPlan();$("#licenseMsg").textContent="✅ Pro aktif."}
  else $("#licenseMsg").textContent="❌ Kode tidak dikenal."};
+$("#upgradeBtn").onclick=()=>{$("#licenseCode").focus()};
 $("#exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="senkumulti-export.json";a.click()};
 $("#resetBtn").onclick=()=>{if(confirm("Reset semua data lokal SenkuMulti?")){localStorage.removeItem(KEY);location.reload()}};
 
@@ -169,5 +187,5 @@ function renderAdd(){
 $("#editSlotBtn").onclick=()=>$("#detailName").focus();
 $("#switchSlotBtn").onclick=()=>{S.selected=(S.selected+1)%slotLimit();save();renderSlots()};
 $("#deleteSlotBtn").onclick=()=>{if(confirm("Hapus akun slot ini? Sesi Muse-nya tidak ikut terhapus.")){
-  S.slots[S.selected]={name:"Slot "+(S.selected+1),url:"",status:"Belum login",note:"",mana:100,bonus:100};
+  S.slots[S.selected]=emptySlot(S.selected);
   save();renderSlots();renderMana()}};
