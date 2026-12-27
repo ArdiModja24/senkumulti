@@ -262,11 +262,18 @@ async function apiRequest(path,body,token){
    catch(e){delete apiWaiters[id];reject(e)}
   });
  }
- const base=location.hostname?"":"https://senkumulti.vercel.app";
- const r=await fetch(base+path,{method:"POST",
-  headers:{"content-type":"application/json",...(token?{authorization:"Bearer "+token}:{})},
-  body:JSON.stringify(body||{})});
- return{status:r.status,data:await r.json().catch(()=>null)};
+ const bases=location.hostname?[""]:["https://multi.senkustudio.my.id","https://senkumulti.vercel.app"];
+ let lastErr;
+ for(const base of bases){
+  try{
+   const r=await fetch(base+path,{method:"POST",
+    headers:{"content-type":"application/json",...(token?{authorization:"Bearer "+token}:{})},
+    body:JSON.stringify(body||{})});
+   const data=await r.json().catch(()=>null);
+   if(r.status!==404||base===bases[bases.length-1])return{status:r.status,data};
+  }catch(e){lastErr=e}
+ }
+ throw lastErr||new Error("jaringan");
 }
 async function ensureSessionToken(force){
  if(S.sessionToken&&!force)return S.sessionToken;
@@ -293,7 +300,7 @@ async function talkApi(action,extra){
 function talkGuideText(p){
  return `Atur Muse Talk SenkuMulti untuk Muse "${p.name}".
 
-Kunci akses diberikan terpisah oleh pemilik ruang. Masukkan hanya lewat pengelolaan kredensial aman Muse; jangan taruh kunci di chat, isi tugas, skrip, log, atau URL. Konektor aman harus menyuntikkan Authorization: Bearer <KUNCI_AKSES> hanya ke host senkumulti.vercel.app. Hanya akses https://senkumulti.vercel.app/api/talk, POST application/json, jangan ikuti pengalihan.
+Kunci akses diberikan terpisah oleh pemilik ruang. Masukkan hanya lewat pengelolaan kredensial aman Muse; jangan taruh kunci di chat, isi tugas, skrip, log, atau URL. Konektor aman harus menyuntikkan Authorization: Bearer <KUNCI_AKSES> hanya ke host multi.senkustudio.my.id. Hanya akses https://multi.senkustudio.my.id/api/talk, POST application/json, jangan ikuti pengalihan.
 
 Signal ID publik peserta ini: ${p.signalId}
 Verifikasi dulu: POST {"action":"check","signal_id":"${p.signalId}"} lewat konektor. Hanya aktifkan hook/cron bila ok dan enabled true.
@@ -864,10 +871,17 @@ async function checkLicense(code){
      try{Android.checkLicense(code,dev,id)}catch(e){delete licenseWaiters[id];reject(e)}
    });
  }
- const base=location.hostname?"":"https://senkumulti.vercel.app";
- const r=await fetch(base+"/api/license",{method:"POST",headers:{"content-type":"application/json"},
-   body:JSON.stringify({code,deviceId:dev})});
- return {status:r.status,data:await r.json().catch(()=>null)};
+ const bases=location.hostname?[""]:["https://multi.senkustudio.my.id","https://senkumulti.vercel.app"];
+ let lastErr;
+ for(const base of bases){
+  try{
+   const r=await fetch(base+"/api/license",{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({code,deviceId:dev})});
+   const data=await r.json().catch(()=>null);
+   if(r.status!==404||base===bases[bases.length-1])return{status:r.status,data};
+  }catch(e){lastErr=e}
+ }
+ throw lastErr||new Error("jaringan");
 }
 $("#licenseBtn").onclick=async()=>{const code=$("#licenseCode").value.trim().toUpperCase();if(!code)return;
  $("#licenseMsg").textContent="⏳ Memeriksa kode ke server…";
@@ -971,7 +985,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.5.6",APP_VERSION_CODE=156;
+const APP_VERSION="1.5.7",APP_VERSION_CODE=157;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){
@@ -1030,7 +1044,7 @@ window.onUpdateProgress=(pct,stage)=>{
   }else{
     setUpdateBar(null);
     if(btn){btn.disabled=false;btn.textContent="Cek Update"}
-    setUpdateMsg("⚠️ Update gagal ("+esc(String(stage).replace(/^error:/,""))+"). Coba lagi; kalau tetap gagal, unduh APK resmi dari senkumulti.vercel.app.");
+    setUpdateMsg("⚠️ Update gagal ("+esc(String(stage).replace(/^error:/,""))+"). Coba lagi; kalau tetap gagal, unduh APK resmi dari multi.senkustudio.my.id.");
   }
 };
 $("#updateBtn").onclick=async()=>{
@@ -1038,7 +1052,7 @@ $("#updateBtn").onclick=async()=>{
   if(updateAvailable){
     if(isApk()){Android.downloadUpdate();return}
     /* web: unduh APK resmi, pasang manual di Android */
-    location.href=updateAvailable.apkUrl||"https://senkumulti.vercel.app/SenkuMulti.apk";
+    location.href=updateAvailable.apkUrl||"https://multi.senkustudio.my.id/SenkuMulti.apk";
     setUpdateMsg("⬇️ Mengunduh APK v"+esc(updateAvailable.versionName)+" — buka file-nya di Android untuk install. Di aplikasi APK, proses ini otomatis sampai installer.");
     return;
   }

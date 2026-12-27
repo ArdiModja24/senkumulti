@@ -1,8 +1,8 @@
-# SenkuMulti v1.3.3 — siap audit bos
+# SenkuMulti v1.4.0 — siap audit bos
 
 Aplikasi multi-slot Muse buatan Kerajaan Sains. Dijual **Free / Pro** saja di tampilan. Default **Free**; Pro hanya
 aktif lewat kode lisensi server. Tier internal bos tersembunyi
-(env `BOS_LICENSE_CODES`), tampil sebagai Pro.
+(env `OWNER_LICENSE_CODES`), tampil sebagai Pro.
 Kode, aset, dan branding orisinal — tidak menyalin aplikasi lain.
 
 ## Fitur
@@ -11,19 +11,18 @@ Kode, aset, dan branding orisinal — tidak menyalin aplikasi lain.
 | Slot Muse (sesi terpisah per slot) | 10 | **20** |
 | Broadcast | ✅ | ✅ |
 | Muse Talk antar slot | 🔒 | ✅ |
-| Auto Approve + pagar keras | 🔒 | ✅ |
-| Bank API Key lokal terenkripsi AES-GCM | 🔒 | ✅ |
-| Monitor Token mingguan + bonus | 🔒 | ✅ |
+| Bank API Key lokal terenkripsi AES-GCM (hanya simpan key) | 🔒 | ✅ |
+| Monitor Token otomatis mingguan + bonus dari halaman Muse slot | 🔒 | ✅ |
 | Tema (Mint/Violet/Amber/Terang) | ✅ | ✅ |
 | PWA install + offline shell | ✅ | ✅ |
 
-**Pagar keras Auto Approve (tidak bisa dibuka Pro sekalipun):**
-pembayaran/checkout, hapus data, password & OTP, transfer crystal,
-login akun baru, ubah aturan keamanan — selalu manual.
-
 **Bank API Key:** tersimpan hanya di perangkat (localStorage),
 terenkripsi AES-GCM, kunci diturunkan PBKDF2 120rb iterasi dari
-passphrase bos. Tidak ada tabel key di database, tidak dikirim ke server.
+passphrase kamu. Tidak ada tabel key di database, tidak dikirim ke server.
+Fungsinya hanya menyimpan key agar aman dan mudah diambil lagi; SenkuMulti
+tidak menjalankan/memakai key secara otomatis dan tidak menambah saldo,
+kuota, atau limit layanan. Saat dibutuhkan, pengguna membuka bank, menekan
+Lihat, lalu menyalin key ke layanan yang dipakai.
 
 **Sesi slot:** versi web membuka tiap sesi di tab/profil terpisah
 (situs Muse memblokir iframe — placeholder WebView ditampilkan jujur).
@@ -37,16 +36,15 @@ python3 -m http.server 4173   # buka http://localhost:4173
 Checklist bos:
 1. Install baru **kosong + Free**: header **FREE · 10 slot + Broadcast**,
    slot "Slot 1–20" status **Belum login** (11–20 terkunci Pro),
-   0 akun aktif, Talk kosong, Monitor Token semua 100%. Tanpa akun contoh.
+   0 akun aktif, Talk kosong, Monitor Token belum terbaca. Tanpa akun contoh.
 2. Tidak ada pilihan paket bebas di Pengaturan — paket hanya tampil Free/Pro.
 3. Pro aktif hanya dengan kode lisensi valid dari server (`LICENSE_CODES`).
 4. Muse Talk: kosong saat install baru; kirim pesan sebagai Saya / nama slot.
 5. Broadcast: tulis perintah → "Siapkan broadcast" → tercatat + jumlah slot aktif.
-6. Auto Approve: nyalakan kategori aman; pagar keras tetap 🔒 SELALU MANUAL.
-7. Bank API Key: buat passphrase ≥6 → simpan key contoh → Lihat (passphrase benar
+6. Bank API Key: buat passphrase ≥6 → simpan key contoh → Lihat (passphrase benar
    membuka, salah ditolak) → refresh halaman, key tetap ada tapi terkunci.
-8. Monitor Token: geser slider, di bawah 25% muncul ⚠ istirahat + bar merah di slot.
-9. Tema: ganti Mint/Violet/Amber/Terang. Tidak ada kode demo.
+7. Monitor Token: buka slot Muse; bila belum terbaca, buka Settings → General → Usage, tunggu beberapa detik, lalu kembali. Angka mingguan/bonus terisi otomatis; di bawah 25% muncul ⚠ istirahat + bar merah.
+8. Tema: ganti Mint/Violet/Amber/Terang. Tidak ada kode demo.
 
 Uji otomatis yang sudah dijalankan Senku:
 `node --check` semua JS ✅ · JSON valid ✅ · HTTP lokal 200 ✅ ·
@@ -103,15 +101,130 @@ tombol/avatar/cincin/ikon bottom nav futuristik mint, logo kerajaan tetap,
 splash siluet Senku bulan/tower tetap. Pro emas tetap. Tema lain
 (Violet/Amber/Terang) tidak berubah.
 
-## APK Android (v1.3.3)
+## APK Android (v1.3.5)
 - File: `SenkuMulti.apk` (881 KB, signed lokal, minSdk 28 / Android 9+).
 - Tiap slot Muse = proses sendiri (`:slot1`–`:slot20`) + `WebView.setDataDirectorySuffix`, jadi cookie/sesi login tiap slot terpisah.
 - Build ulang: `android/build-apk.sh` (butuh JDK 17 di `~/jdk17` + SDK di `~/android-sdk`). Keystore: `android/senkumulti.keystore` — simpan baik-baik, update APK berikutnya harus pakai key yang sama.
 
-## v1.3.3 (2026-12-27)
+## v1.3.4 (2026-12-27)
 Install baru kosong total + default Free: tanpa akun contoh, semua slot
 "Slot 1–20" status Belum login, Talk kosong, Monitor Token 100%.
 Pilihan paket bebas dihapus; tampilan hanya Free/Pro, Pro hanya lisensi
 server, tier bos tersembunyi tampil sebagai Pro. Update dari versi lama:
 data contoh + paket pilihan-bebas lama dibersihkan sekali (slot yang
 sudah diisi URL pengguna dan lisensi valid tidak disentuh).
+
+## v1.3.5 (2026-12-27)
+Status slot otomatis Aktif setelah login: Buka Akun menyimpan URL tujuan,
+APK mengembalikan URL terakhir slot (login berhasil bila kembali ke
+muse.ai, bukan auth.muse.ai) lalu dashboard menandai Aktif + menyimpan.
+Web menandai Aktif saat dashboard kembali fokus setelah Buka Akun.
+Slot lama ber-URL yang masih "Belum login" dimigrasi jadi Aktif.
+Label "mana" di UI diganti "Token".
+
+## v1.3.6–v1.3.7 (2026-12-27)
+v1.3.6: avatar slot bisa diganti manual dari galeri (256px, tersimpan permanen).
+v1.3.7: nama + avatar Muse terdeteksi otomatis dari sesi slot yang sudah
+login (APK membaca profil di halaman muse.ai slot itu: cache profil +
+area sidebar/header, bukan isi chat; avatar diubah jadi gambar 256px di
+dalam sesi slot). Slot "Slot N" otomatis berganti nama Muse-nya dan
+avatarnya tampil di dashboard. Nama/avatar yang sudah diatur manual tidak
+ditimpah deteksi; hapus avatar manual = tidak dideteksi ulang. Web tidak
+bisa membaca sesi slot (cross-origin) jadi deteksi otomatis khusus APK.
+Belum terverifikasi di HP bos dengan akun Muse asli.
+
+## v1.3.8 (2026-12-27)
+
+Update Aplikasi di Pengaturan: cek `https://senkumulti.vercel.app/version.json`,
+unduh APK resmi dari server yang sama, verifikasi ukuran + SHA-256, lalu buka
+installer Android (izin "Install aplikasi tidak dikenal" sekali + Play Protect
+mungkin muncul — dijelaskan jujur di UI). Back dashboard: pertama modal
+"Yakin mau keluar?", kedua keluar; di panel lain back kembali ke Beranda.
+
+Deploy wajib menyertakan `version.json` + `SenkuMulti.apk` di root web
+(senkumulti.vercel.app/SenkuMulti.apk) — tanpa itu cek update gagal jujur.
+Setiap rilis baru: build APK, perbarui sha256/size/versionCode di version.json,
+deploy ketiganya bersama.
+
+## v1.3.9 (2026-12-27)
+- Klik kartu slot langsung masuk akun/sesi Muse slot itu; ketuk ⋮ untuk detail saja.
+- Auto avatar diperbaiki setelah gagal di HP asli: deteksi polling sampai profil
+  SPA termuat (busy-guard lama membatalkan pengulangan), skor posisi sidebar/header
+  tanpa penalti <main>, URL avatar relatif/blob/SVG diterima, profil storage di
+  bawah auth/user dipindai field nama/avatar saja (token tidak diambil), IndexedDB
+  dipindai terbatas, deteksi terakhir saat kembali selalu dijalankan bila belum
+  lengkap, dan detail slot menampilkan diagnostik deteksi terakhir.
+
+## v1.4.0 (2026-12-27)
+- Nama terdeteksi benar tetapi avatar salah logo generik di HP asli: deteksi
+  kini menolak keras SVG/logo/ikon/brand/default/placeholder/monogram dari
+  URL, alt, class, dan field storage (`icon_url` tidak lagi dianggap avatar),
+  ikon natural <48px ditolak, dan gambar flat 1-2 warna khas logo ditolak
+  lalu lanjut ke kandidat berikutnya.
+- Avatar asli dicari dari bukti profil: pasangan nama+avatar storage/
+  IndexedDB/API profil yang sudah dimuat halaman, alt/aria berisi nama Muse,
+  elemen avatar dekat teks nama (sidebar/header/baris pesan), background-image
+  avatar, dan URL media/avatar raster. Avatar berpasangan nama lain disaring.
+- Migrasi sekali: avatar otomatis lama (bisa logo generik) dibersihkan supaya
+  deteksi ulang; avatar manual dan nama otomatis yang benar dipertahankan.
+- Diagnostik detail slot kini menyertakan jumlah generik ditolak + sumber avatar.
+
+
+## v1.5.1 (2026-12-27)
+- Monitor Token tidak lagi slider manual. APK membaca usage dari halaman Muse
+  slot yang sedang login: teks Settings → General → Usage, progress bar,
+  data usage yang sudah dimuat halaman, dan resource usage same-origin.
+- Mingguan ditampilkan sebagai sisa + terpakai + reset bila tersedia. Bonus
+  ditampilkan sebagai persen bila halaman memberi persen, atau label saldo
+  bonus bila halaman hanya memberi label. Nilai manual lama tidak ditampilkan
+  sebagai data otomatis; slot yang belum terbaca diberi petunjuk jujur.
+- Detector tidak membaca cookie, password, token login, atau isi chat.
+
+## v1.5.2 (2026-12-27)
+- Keterangan Bank API Key diperjelas: hanya menyimpan key lokal terenkripsi;
+  tidak menjalankan/memakai key otomatis dan tidak menambah saldo/kuota/limit.
+
+## v1.5.3 (2026-12-27)
+- Bank API Key user friendly: status bank belum dibuat/terkunci/terbuka
+  selalu terlihat, password benar/salah diverifikasi sebelum area key
+  ditampilkan, buat password memakai ulangan, ada tombol lihat password,
+  kunci bank, serta lihat/salin/hapus key dengan pesan hasil yang jelas.
+- Bank lama tanpa penanda verifikasi dicek dari key pertama; password benar
+  membuat penanda otomatis, password salah tetap terkunci.
+
+## v1.5.4 (2026-12-27)
+- Auto Approve dihapus seluruhnya dari UI, daftar fitur Pro, menu Lainnya,
+  dan data lokal lama. Menu bawah Keamanan kini membuka Bank API Key.
+
+## v1.5.5 (2026-12-27)
+- Broadcast kini **kirim otomatis** ke slot aktif (APK): tiap slot dibuka
+  satu per satu, pesan diisi ke composer Muse slot itu dan tombol kirim
+  ditekan otomatis; hasil tiap slot dilaporkan (terkirim / terisi belum
+  terkirim / dilewati karena ada draft / belum login / gagal). Draft
+  pengguna tidak ditimpa. Di web tetap Salin teks manual.
+- Pengaturan menambah kartu **Rekomendasi VPN: Proton VPN** dengan tautan
+  resmi Play Store + situs resmi, keterangan jujur bukan VPN bawaan dan
+  tidak menambah Token/limit.
+
+## v1.5.6 (2026-12-27)
+- Muse Talk kini punya tutorial user friendly paling atas: buat peserta,
+  salin panduan, paste ke chat utama Muse pemiliknya (bukan slot login),
+  masukkan kunci hanya lewat link aman, tunggu status terhubung, lalu
+  centang peserta dan kirim pertanyaan. Dijelaskan login slot saja belum
+  cukup, satu peserta/kunci untuk satu Muse, arti status menunggu, dan
+  Token yang terpakai.
+
+## v1.5.7 (2026-12-27)
+- Domain resmi SenkuMulti: `https://multi.senkustudio.my.id` (subdomain
+  Senku Studio). Domain lama `senkumulti.vercel.app` tetap dipertahankan
+  sebagai alias/cadangan agar APK lama, updater lama, dan hook Muse Talk
+  lama tidak putus.
+- APK v1.5.7 mencoba domain utama dulu untuk lisensi, Muse Talk, dan cek
+  update; bila domain utama belum terjangkau/404, otomatis memakai domain
+  lama. Panduan Muse Talk baru memakai host `multi.senkustudio.my.id`.
+- DNS yang dibutuhkan hanya satu record subdomain: CNAME `multi` ke target
+  yang ditampilkan Vercel untuk project senkumulti. Record Zoho di domain
+  utama (MX, SPF, DKIM, verifikasi) tidak diubah.
+- `version.json` transisi tetap memakai URL APK domain lama supaya updater
+  APK v1.5.6 ke bawah (yang hanya mengizinkan domain lama) tetap bisa
+  mengunduh v1.5.7. APK v1.5.7 sendiri mengizinkan kedua domain resmi.
