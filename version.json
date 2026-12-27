@@ -1,9 +1,1 @@
-{
-  "app": "SenkuMulti",
-  "versionName": "1.4.6",
-  "versionCode": 146,
-  "apkUrl": "https://senkumulti.vercel.app/SenkuMulti.apk",
-  "sha256": "e73d307e480b9fd51495519d6c4f03588b77bf3b73aa574a1a4e61e165ee8fa4",
-  "size": 934851,
-  "notes": "Banner Upgrade sekarang hilang otomatis saat Pro aktif, baik di Beranda maupun Pengaturan. Pengguna Free tetap melihat banner Upgrade."
-}
+{"apkUrl":"https://senkumulti.vercel.app/SenkuMulti.apk","app":"SenkuMulti","notes":"Muse Talk Pro Relay nyata: ruang khusus lisensi, peserta Muse dengan kunci akses aman, panduan hook/cron, tanya semua, diskusi otomatis bergiliran, dan status antrean langsung.","sha256":"9a4e5c8007e31be2a8d040caa547131a705bab28baa7bce2af64fce36d9b5acc","size":938947,"versionCode":150,"versionName":"1.5.0"}
