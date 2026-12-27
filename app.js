@@ -90,6 +90,17 @@ if(!S.cleanV143){
  S.cleanV143=true;
  try{save()}catch{}
 }
+/* v1.4.4: avatar otomatis lama masih bisa Jolly (Kaito) sementara
+   Senku/Jarvis kosong karena tes pucat menolak avatar asli yang
+   memang pucat krem. Bersihkan avatar otomatis sekali supaya
+   deteksi ulang; nama benar + avatar manual aman. */
+if(!S.cleanV144){
+ S.slots.forEach(sl=>{
+  if(sl.avatarSource==="auto"){sl.avatar="";sl.avatarSource="";sl.avatarDetectVersion=0}
+ });
+ S.cleanV144=true;
+ try{save()}catch{}
+}
 const isPro=()=>S.plan!=="free";
 const slotLimit=()=>isPro()?20:10;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -161,10 +172,7 @@ function fillDetail(){const s=S.slots[S.selected];$("#detailTitle").textContent=
  else da.textContent=(s.name||"M")[0].toUpperCase();
  $("#removeAvatarBtn").hidden=!s.avatar;
  const dh=$("#detectHint");
- if(dh)dh.textContent=s.avatar&&s.avatarSource==="auto"
-   ?"✅ Avatar terdeteksi otomatis dari sesi Muse slot ini."
-   :s.detectDiag?"Deteksi avatar terakhir: "+s.detectDiag+" — buka slot, tunggu halaman Muse termuat, lalu kembali."
-   :"✨ Avatar & nama terdeteksi otomatis saat login · ketuk avatar untuk ganti manual";
+ if(dh)dh.textContent="✨ Nama Muse terdeteksi otomatis saat login · avatar diatur manual: ketuk avatar / Ganti Avatar untuk pilih dari galeri";
  const bd=$("#detailBadge");bd.textContent=s.status==="Aktif"||s.status==="Login"?"Aktif":s.status;
  bd.style.background=s.status==="Limit"?"var(--danger)":s.status==="Istirahat"?"#92600a":s.status==="Belum login"?"#334155":"var(--green)";
  $("#detailName").value=s.name;$("#detailUrl").value=s.url;$("#detailStatus").value=s.status;$("#detailNote").value=s.note}
@@ -201,17 +209,9 @@ function applyDetected(i,name,avatar,diag){
     (sl.nameSource==="auto"||/^Slot \d+$/.test(sl.name))){
    sl.name=name;sl.nameSource="auto";sl.detectedName=name;
  }
- avatar=String(avatar||"");
- /* Avatar hanya diterima berpasangan nama Muse valid (laporan ini,
-    atau nama Muse otomatis yang sudah tersimpan) — avatar pemilik
-    tanpa pasangan nama Muse tidak boleh nempel ke slot. */
- const pairedName=validName||(sl.nameSource==="auto"&&
-   sl.detectedName&&!BAD_DETECT_NAME.test(sl.detectedName));
- if(pairedName&&avatar&&avatar.length<=450000&&sl.avatarSource!=="manual"&&
-    !GENERIC_AVATAR.test(avatar)&&
-    (avatar.startsWith("data:image/")||avatar.startsWith("https://"))){
-   sl.avatar=avatar;sl.avatarSource="auto";sl.avatarDetectVersion=143;
- }
+ /* v1.4.4: avatar MANUAL saja (keputusan bos 2026-12-27) — deteksi
+    otomatis avatar dimatikan, yang diambil hanya nama Muse.
+    Avatar slot diatur sendiri dari galeri dan tidak ditimpa. */
 }
 window.onSlotReturn=(slot,url,loggedIn,name,avatar,diag)=>{
  const i=slot-1;pendingSlot=-1;
@@ -292,11 +292,40 @@ function renderMana(){$("#manaList").innerHTML=S.slots.slice(0,slotLimit()).map(
  $$("#manaList [data-bonus]").forEach(r=>r.oninput=()=>{S.slots[+r.dataset.bonus].bonus=+r.value;save();renderMana()})}
 
 /* settings */
-$("#licenseBtn").onclick=async()=>{const code=$("#licenseCode").value.trim();if(!code)return;
+/* Lisensi Pro nyata: server memeriksa kode + ikatan 1 perangkat.
+   deviceId APK dari Android ID (stabil walau install ulang di HP sama);
+   web memakai ID acak tersimpan di browser ini. */
+function deviceId(){
+ try{if(window.Android&&Android.getDeviceId){const id=String(Android.getDeviceId()||"");if(id)return "apk-"+id}}catch{}
+ let id=localStorage.getItem("senkumulti_device_id");
+ if(!id){id=(crypto.randomUUID?crypto.randomUUID():"web-"+Date.now()+"-"+Math.random().toString(16).slice(2));
+   try{localStorage.setItem("senkumulti_device_id",id)}catch{}}
+ return "web-"+id;
+}
+async function checkLicense(code){
  const base=location.hostname?"":"https://senkumulti.vercel.app";
- let data=null;try{const r=await fetch(base+"/api/license",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code})});if(r.ok)data=await r.json()}catch{}
- if(data&&data.pro){S.plan=data.plan==="pro"?"pro":"pro";S.licenseActivated=true;save();applyPlan();$("#licenseMsg").textContent="✅ Pro aktif."}
- else $("#licenseMsg").textContent="❌ Kode tidak dikenal."};
+ const r=await fetch(base+"/api/license",{method:"POST",headers:{"content-type":"application/json"},
+   body:JSON.stringify({code,deviceId:deviceId()})});
+ return {status:r.status,data:await r.json().catch(()=>null)};
+}
+$("#licenseBtn").onclick=async()=>{const code=$("#licenseCode").value.trim().toUpperCase();if(!code)return;
+ $("#licenseMsg").textContent="⏳ Memeriksa kode ke server…";
+ try{const{data}=await checkLicense(code);
+  if(data&&data.pro){S.plan="pro";S.licenseActivated=true;S.licenseCode=code;save();applyPlan();
+    $("#licenseCode").value="";$("#licenseMsg").textContent="✅ "+(data.message||"Pro aktif.")}
+  else $("#licenseMsg").textContent="❌ "+((data&&data.error)||"Kode tidak dikenal.");
+ }catch{$("#licenseMsg").textContent="❌ Tidak bisa menghubungi server lisensi. Periksa internet lalu coba lagi."}};
+/* Verifikasi ulang diam-diam saat aplikasi dibuka: lisensi yang
+   dinonaktifkan/kedaluwarsa/dipindah perangkat turun ke Free.
+   Gagal jaringan tidak menurunkan Pro (tetap bisa offline). */
+if(S.licenseActivated&&S.licenseCode){
+ checkLicense(S.licenseCode).then(({status,data})=>{
+  if(data&&data.pro)return;
+  if(status===401||status===403||status===409){
+    S.plan="free";S.licenseActivated=false;save();applyPlan();
+    $("#licenseMsg").textContent="⚠️ "+((data&&data.error)||"Lisensi tidak lagi aktif di perangkat ini.");
+  }}).catch(()=>{});
+}
 $("#upgradeBtn").onclick=()=>{$("#licenseCode").focus()};
 $("#exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="senkumulti-export.json";a.click()};
 $("#resetBtn").onclick=()=>{if(confirm("Reset semua data lokal SenkuMulti?")){localStorage.removeItem(KEY);location.reload()}};
@@ -380,7 +409,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.4.3",APP_VERSION_CODE=143;
+const APP_VERSION="1.4.4",APP_VERSION_CODE=144;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

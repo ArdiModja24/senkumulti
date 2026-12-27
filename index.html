@@ -161,12 +161,13 @@
       <li><b>Free</b> — 10 slot Muse + Broadcast.</li>
       <li><b>Pro</b> — 20 slot, Talk, Broadcast, Auto Approve, Bank API Key, Monitor Token. Aktif hanya dengan kode lisensi.</li>
     </ul>
-    <div class="row"><input id="licenseCode" placeholder="Kode lisensi Pro" style="flex:1"><button id="licenseBtn" class="primary">Aktifkan Pro</button></div>
+    <div class="row"><input id="licenseCode" placeholder="Kode lisensi Pro" style="flex:1" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="licenseBtn" class="primary">Aktifkan Pro</button></div>
     <p class="hint" id="licenseMsg">Masukkan kode lisensi untuk mengaktifkan Pro.</p>
+    <p class="hint">Ketentuan lisensi: <b>1 lisensi hanya untuk 1 perangkat</b>. Install ulang di perangkat yang sama bisa diaktifkan lagi dengan kode yang sama. Pindah perangkat harus minta reset lisensi ke admin. Lisensi tidak bisa dipakai di 2 HP bersamaan.</p>
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.4.3</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.4.4</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
   </div>
@@ -187,7 +188,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.4.3</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.4.4</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
