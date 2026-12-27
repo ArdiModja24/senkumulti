@@ -150,3 +150,9 @@ button.primary{background:linear-gradient(90deg,#06b6d4,#2563eb 45%,#7c3aed);box
 #splash .splash-bar{margin-top:10px;margin-bottom:0}
 .brand-logo{width:46px;height:46px;object-fit:cover;border-radius:14px;box-shadow:0 0 18px #14e0b855}
 .hello-logo{width:84px;height:84px;object-fit:cover;border-radius:22px;box-shadow:0 0 26px #14e0b866}
+
+/* v1.2.2 splash background Senku bulan tower */
+#splash{background:linear-gradient(180deg,rgba(2,6,24,.72),rgba(2,6,24,.18) 42%,rgba(2,6,24,.55)),url("splash-senku.webp") center/cover no-repeat #020a24}
+.splash-logo{width:96px;height:96px}
+.splash-name,.splash-sub,#splash p{text-shadow:0 2px 18px #000,0 0 28px #0ea5e988;z-index:1}
+.splash-name{font-size:48px}
