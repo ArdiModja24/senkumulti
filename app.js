@@ -443,13 +443,99 @@ setInterval(()=>{
  if(panel&&panel.classList.contains("active")&&!document.hidden&&isPro())loadTalk(false);
 },5000);
 
-/* broadcast */
-function renderBroadcast(){$("#broadcastLog").innerHTML=S.broadcast.slice().reverse().map(b=>`<div class="log-item"><span>📣 ${esc(b.text)}</span><small>${b.targets} slot · ${new Date(b.at).toLocaleString("id-ID")}</small></div>`).join("")}
-$("#broadcastAll").onclick=()=>{const t=$("#broadcastText").value.trim();if(!t)return alert("Tulis perintah dulu.");
- const targets=S.slots.slice(0,slotLimit()).filter(s=>s.status==="Aktif"||s.status==="Login").length;
- S.broadcast.push({text:t,targets,at:Date.now()});save();renderBroadcast();
- alert("Broadcast disiapkan untuk "+targets+" slot aktif. Tempel perintah ini di tiap sesi slot (sesi terpisah, tidak dicampur).")};
-$("#broadcastCopy").onclick=()=>navigator.clipboard?.writeText($("#broadcastText").value);
+/* broadcast otomatis v1.5.5: tiap slot aktif dibuka satu per satu,
+   pesan diisi ke composer Muse slot itu dan tombol kirim ditekan
+   otomatis oleh SlotActivity (assets/broadcast-send.js). Hasil tiap
+   slot dilaporkan jujur; draft pengguna tidak ditimpa. */
+let broadcastRunning=false;
+let broadcastWaiter=null; /* {id,resolve} slot yang sedang dikirim */
+window.onBroadcastResult=(slot,id,status,detail)=>{
+ if(broadcastWaiter&&(!id||id===broadcastWaiter.id)){
+  const w=broadcastWaiter;broadcastWaiter=null;
+  w.resolve({slot,status:status||"error",detail:detail||""});
+ }
+};
+const BROADCAST_LABEL={sent:"✅ terkirim","filled-only":"⚠️ terisi, belum terkirim",
+ "draft-exists":"⏭️ dilewati (ada draft)","not-logged-in":"❌ belum login",
+ "not-found":"❌ kotak pesan tidak ditemukan",timeout:"❌ terlalu lama",
+ cancelled:"⏹️ dibatalkan",error:"❌ gagal"};
+function renderBroadcast(){$("#broadcastLog").innerHTML=S.broadcast.slice().reverse().map(b=>{
+ const sum=b.sent!=null?` · ✅ ${b.sent} terkirim${b.failed?` · ❌ ${b.failed} gagal/dilewati`:""}`:"";
+ const det=Array.isArray(b.results)&&b.results.length
+  ?`<small style="flex-basis:100%">${b.results.map(r=>`${esc(r.name)}: ${esc(BROADCAST_LABEL[r.status]||r.status)}`).join(" · ")}</small>`:"";
+ return `<div class="log-item"><span>📣 ${esc(b.text)}</span><small>${b.targets} slot${sum} · ${new Date(b.at).toLocaleString("id-ID")}</small>${det}</div>`}).join("")}
+function broadcastProgress(rows){
+ $("#broadcastProgress").innerHTML=rows.map(r=>
+  `<div class="log-item"><span>${esc(r.name)} · Slot ${r.slot}</span><small>${esc(r.label)}</small></div>`).join("");
+}
+$("#broadcastAll").onclick=async()=>{
+ if(broadcastRunning)return;
+ const t=$("#broadcastText").value.trim();
+ if(!t)return alert("Tulis perintah dulu.");
+ const targets=S.slots.map((s,i)=>({s,i}))
+  .filter(x=>x.i<slotLimit()&&(x.s.status==="Aktif"||x.s.status==="Login"));
+ if(!targets.length)return alert("Belum ada slot aktif. Login dulu di minimal satu slot.");
+ if(!(window.Android&&Android.broadcastToSlot)){
+  $("#broadcastMsg").textContent="⚠️ Broadcast otomatis hanya di aplikasi Android (APK). Di web, pakai Salin teks lalu tempel manual di tiap slot.";
+  return;
+ }
+ const names=targets.map(x=>x.s.name+" (Slot "+(x.i+1)+")").join(", ");
+ if(!confirm("Kirim otomatis ke "+targets.length+" slot aktif?\n"+names+
+   "\n\nTiap slot dibuka satu per satu dan pesan langsung terkirim. Setiap slot memakai Token Muse-nya sendiri."))return;
+ broadcastRunning=true;
+ const btn=$("#broadcastAll");btn.disabled=true;btn.textContent="📣 Mengirim… jangan tutup aplikasi";
+ const rows=targets.map(x=>({name:x.s.name,slot:x.i+1,label:"menunggu giliran"}));
+ broadcastProgress(rows);
+ const results=[];
+ try{
+  for(let k=0;k<targets.length;k++){
+   const {s:sl,i}=targets[k];
+   rows[k].label="⏳ membuka slot & mengirim…";broadcastProgress(rows);
+   $("#broadcastMsg").textContent="Mengirim ke "+sl.name+" (Slot "+(i+1)+") — "+(k+1)+" dari "+targets.length+".";
+   const id="bc-"+Date.now()+"-"+(i+1);
+   const result=await new Promise(resolve=>{
+    broadcastWaiter={id,resolve};
+    try{Android.broadcastToSlot(i+1,sl.url||"https://muse.ai",t,id)}
+    catch(e){broadcastWaiter=null;resolve({slot:i+1,status:"error",detail:String(e&&e.message||e)});return}
+    setTimeout(()=>{if(broadcastWaiter&&broadcastWaiter.id===id){
+     broadcastWaiter=null;
+     resolve({slot:i+1,status:"timeout",detail:"Tidak ada laporan dari slot."});
+    }},65000);
+   });
+   results.push({name:sl.name,slot:i+1,status:result.status,detail:result.detail});
+   rows[k].label=(BROADCAST_LABEL[result.status]||result.status)
+     +(result.detail&&result.status!=="sent"?" — "+result.detail:"");
+   broadcastProgress(rows);
+   if(result.status==="cancelled"){
+    for(let j=k+1;j<rows.length;j++)rows[j].label="⏹️ tidak dikirim (broadcast dibatalkan)";
+    broadcastProgress(rows);
+    break;
+   }
+  }
+ }finally{
+  broadcastRunning=false;btn.disabled=false;
+  btn.textContent="📣 Kirim otomatis ke slot aktif";
+ }
+ const sent=results.filter(r=>r.status==="sent").length;
+ const failed=results.length-sent;
+ S.broadcast.push({text:t,targets:targets.length,sent,failed,results,at:Date.now()});
+ if(S.broadcast.length>50)S.broadcast=S.broadcast.slice(-50);
+ save();renderBroadcast();
+ $("#broadcastMsg").textContent=sent===targets.length
+  ?"✅ Broadcast terkirim ke semua "+sent+" slot aktif."
+  :"Broadcast selesai: ✅ "+sent+" terkirim, ❌ "+failed+" gagal/dilewati dari "+targets.length+" slot. Lihat rincian di atas.";
+};
+$("#broadcastCopy").onclick=async()=>{
+ try{await navigator.clipboard.writeText($("#broadcastText").value);
+  $("#broadcastMsg").textContent="✅ Teks broadcast tersalin."}
+ catch{$("#broadcastMsg").textContent="❌ Gagal menyalin teks."}
+};
+/* Rekomendasi Proton VPN: tautan resmi saja. */
+$$("[data-vpn-url]").forEach(b=>b.onclick=()=>{
+ const url=b.dataset.vpnUrl;
+ if(window.Android&&Android.openExternal)Android.openExternal(url);
+ else window.open(url,"_blank","noopener");
+});
 
 /* Bank API Key: AES-GCM, password -> PBKDF2.
    Password diverifikasi sungguhan sebelum bank dibuka. Bank lama yang
@@ -885,7 +971,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.5.4",APP_VERSION_CODE=154;
+const APP_VERSION="1.5.5",APP_VERSION_CODE=155;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){
