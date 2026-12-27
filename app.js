@@ -4,7 +4,7 @@ const KEY="senkumulti_v1";
 const PRO_TABS=["talk","approve","bank","mana"];
 const FENCE=["Pembayaran / checkout","Hapus data / file","Password & kode OTP","Transfer crystal / uang","Login akun baru","Ubah aturan keamanan"];
 const APPROVE_CATS=["Baca file & catatan","Cari web / riset","Buat draft teks","Render gambar","Jalankan tes lokal","Kirim pesan grup Kerajaan Sains"];
-function emptySlot(i){return{name:"Slot "+(i+1),url:"",status:"Belum login",note:"",mana:100,bonus:100,avatar:"",nameSource:"",avatarSource:"",detectedName:"",avatarDetectVersion:0}}
+function emptySlot(i){return{name:"Slot "+(i+1),url:"",status:"Belum login",note:"",mana:100,bonus:100,usageKnown:false,bonusKnown:false,bonusLabel:"",weeklyUsed:null,usageResetAt:0,usageResetLabel:"",usageUpdatedAt:0,usageSource:"",avatar:"",nameSource:"",avatarSource:"",detectedName:"",avatarDetectVersion:0}}
 function defaults(){return{
  plan:"free",theme:"mint",selected:0,cleanV133:true,
  slots:Array.from({length:20},(_,i)=>emptySlot(i)),
@@ -31,6 +31,14 @@ S.slots.forEach((sl,i)=>{if(typeof sl.avatar!=="string")sl.avatar="";
  if(typeof sl.nameSource!=="string")sl.nameSource="";
  if(typeof sl.avatarSource!=="string")sl.avatarSource="";
  if(typeof sl.detectedName!=="string")sl.detectedName="";
+ if(typeof sl.usageKnown!=="boolean")sl.usageKnown=false;
+ if(typeof sl.bonusKnown!=="boolean")sl.bonusKnown=false;
+ if(typeof sl.bonusLabel!=="string")sl.bonusLabel="";
+ if(typeof sl.usageResetAt!=="number")sl.usageResetAt=0;
+ if(typeof sl.usageResetLabel!=="string")sl.usageResetLabel="";
+ if(typeof sl.usageUpdatedAt!=="number")sl.usageUpdatedAt=0;
+ if(typeof sl.usageSource!=="string")sl.usageSource="";
+ if(!sl.usageUpdatedAt){sl.usageKnown=false;sl.bonusKnown=false}
  /* v1.3.7: nama/avatar yang sudah diatur manual sebelum update
     tidak boleh ditimpa deteksi otomatis. */
  if(sl.avatar&&!sl.avatarSource)sl.avatarSource="manual";
@@ -140,8 +148,8 @@ function renderSlots(){
   return `<div class="slot ${i===S.selected?"selected":""} ${locked?"locked":""}" data-i="${i}">
    <button type="button" class="slot-main" data-open="${i}" aria-label="Buka akun ${esc(s.name)}">
    ${avatarHTML(s)}
-   <span class="meta"><b>${esc(s.name)}</b><small>Slot ${i+1}${locked?" · 🔒 PRO":""} · Token ${s.mana}%</small>
-   <span class="bar ${s.mana<25?"low":""}"><i style="width:${s.mana}%"></i></span></span>
+   <span class="meta"><b>${esc(s.name)}</b><small>Slot ${i+1}${locked?" · 🔒 PRO":""} · ${s.usageKnown?"Token "+fmtPct(s.mana):"Token belum terbaca"}</small>
+   <span class="bar ${s.usageKnown&&s.mana<25?"low":""}"><i style="width:${s.usageKnown?s.mana:0}%"></i></span></span>
    <span class="badge${bc}">${locked?"Pro":esc(badge)}</span></button>
    <button type="button" class="dots-btn" data-detail="${i}" aria-label="Detail akun ${esc(s.name)}" title="Detail akun">⋮</button></div>`}).join("");
  $("#slotCount").textContent=active+" aktif / "+lim+" slot";
@@ -150,7 +158,7 @@ function renderSlots(){
  $("#activeGrid").innerHTML=act.length?act.map(({s,i})=>
   `<button class="active-card ${i===S.selected?"selected":""}" data-i="${i}">
     ${avatarHTML(s)}<span class="green-dot"></span>
-    <b>${esc(s.name)}</b><small>Slot ${i+1} · Token ${s.mana}%</small></button>`).join("")
+    <b>${esc(s.name)}</b><small>Slot ${i+1} · ${s.usageKnown?"Token "+fmtPct(s.mana):"Token belum terbaca"}</small></button>`).join("")
   :'<p class="hint">Belum ada akun aktif. Tambah akun untuk mulai.</p>';
  $$("#activeGrid .active-card").forEach(el=>el.onclick=()=>{S.selected=+el.dataset.i;save();renderSlots();
    $("#slotDetail").scrollIntoView({behavior:"smooth"})});
@@ -215,9 +223,9 @@ function applyDetected(i,name,avatar,diag){
     otomatis avatar dimatikan, yang diambil hanya nama Muse.
     Avatar slot diatur sendiri dari galeri dan tidak ditimpa. */
 }
-window.onSlotReturn=(slot,url,loggedIn,name,avatar,diag)=>{
+window.onSlotReturn=(slot,url,loggedIn,name,avatar,diag,usage)=>{
  const i=slot-1;pendingSlot=-1;
- if(loggedIn){applyDetected(i,name,avatar,diag);markSlotActive(i,url)}
+ if(loggedIn){applyDetected(i,name,avatar,diag);applyUsage(i,usage);markSlotActive(i,url)}
  else{const sl=S.slots[i];if(sl&&url&&sl.status!=="Belum login"){sl.url=url;save();renderSlots()}}
 };
 function settlePendingWeb(){
@@ -471,13 +479,69 @@ function renderKeys(){$("#keyList").innerHTML=S.bank.items.map((k,i)=>`<div clas
    prompt(k.name+" (salin manual):",new TextDecoder().decode(pt))}catch{alert("Passphrase salah.")}});
  $$("#keyList [data-del]").forEach(b=>b.onclick=()=>{if(confirm("Hapus key ini?")){S.bank.items.splice(+b.dataset.del,1);save();renderKeys()}})}
 
-/* monitor token */
-function renderMana(){$("#manaList").innerHTML=S.slots.slice(0,slotLimit()).map((s,i)=>`<div class="mana-item">
- <span><b>${esc(s.name)}</b> <small>slot ${i+1}</small></span>
- <span>Mingguan <input type="range" min="0" max="100" value="${s.mana}" data-mana="${i}"> <b>${s.mana}%</b>${s.mana<25?' <span style="color:var(--danger)">⚠ istirahat</span>':""}</span>
- <span>Bonus <input type="range" min="0" max="100" value="${s.bonus}" data-bonus="${i}"> <b>${s.bonus}%</b></span></div>`).join("");
- $$("#manaList [data-mana]").forEach(r=>r.oninput=()=>{S.slots[+r.dataset.mana].mana=+r.value;save();renderMana();renderSlots()});
- $$("#manaList [data-bonus]").forEach(r=>r.oninput=()=>{S.slots[+r.dataset.bonus].bonus=+r.value;save();renderMana()})}
+/* Monitor Token otomatis: angka datang dari halaman Muse slot (APK).
+   Nilai manual lama tidak ditampilkan sebagai data otomatis. */
+function fmtPct(v){const n=Number(v);return isFinite(n)?(Math.round(n*10)/10).toString().replace(".",",")+"%":"—"}
+function fmtUsageTime(ts){
+ if(!ts)return "";
+ try{return new Date(ts).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+ catch{return ""}
+}
+function applyUsage(i,raw){
+ const sl=S.slots[i];if(!sl||!raw)return false;
+ let u=raw;
+ if(typeof raw==="string"){try{u=JSON.parse(raw)}catch{return false}}
+ if(!u||typeof u!=="object")return false;
+ const pct=v=>{const n=Number(v);return isFinite(n)&&n>=0&&n<=100?Math.round(n*10)/10:null};
+ const weeklyLeft=pct(u.weeklyRemaining);
+ const weeklyUsed=pct(u.weeklyUsed);
+ const bonusLeft=pct(u.bonusRemaining);
+ let changed=false;
+ if(weeklyLeft!==null||weeklyUsed!==null){
+  sl.mana=weeklyLeft!==null?weeklyLeft:Math.round((100-weeklyUsed)*10)/10;
+  sl.weeklyUsed=weeklyUsed!==null?weeklyUsed:Math.round((100-sl.mana)*10)/10;
+  sl.usageKnown=true;changed=true;
+ }
+ if(bonusLeft!==null){sl.bonus=bonusLeft;sl.bonusKnown=true;changed=true}
+ if(typeof u.bonusLabel==="string"&&u.bonusLabel.trim()){
+  sl.bonusLabel=u.bonusLabel.trim().slice(0,80);changed=true;
+ }
+ const resetAt=Number(u.resetAt);
+ if(isFinite(resetAt)&&resetAt>0){sl.usageResetAt=resetAt;changed=true}
+ if(typeof u.resetLabel==="string"&&u.resetLabel.trim()){
+  sl.usageResetLabel=u.resetLabel.trim().slice(0,80);changed=true;
+ }
+ if(changed){
+  sl.usageUpdatedAt=Number(u.detectedAt)||Date.now();
+  sl.usageSource=String(u.source||"halaman Muse").slice(0,40);
+  save();renderSlots();renderMana();
+ }
+ return changed;
+}
+function renderMana(){
+ $("#manaList").innerHTML=S.slots.slice(0,slotLimit()).map((s,i)=>{
+  const active=s.status==="Aktif"||s.status==="Login";
+  const reset=s.usageResetAt?fmtUsageTime(s.usageResetAt):s.usageResetLabel;
+  const weekly=s.usageKnown
+   ?`<div class="usage-row"><span>Mingguan</span><b class="${s.mana<25?"usage-low":""}">Sisa ${fmtPct(s.mana)}</b></div>
+     <div class="usage-bar ${s.mana<25?"low":""}"><i style="width:${s.mana}%"></i></div>
+     <small>Terpakai ${fmtPct(s.weeklyUsed)}${reset?" · Reset "+esc(reset):""}${s.mana<25?' · <span class="usage-low">⚠ istirahat</span>':""}</small>`
+   :`<div class="usage-row"><span>Mingguan</span><b>Belum terbaca</b></div>
+     <small>${active?"Buka slot ini → Settings → General → Usage, tunggu beberapa detik, lalu kembali.":"Login dulu di slot ini, lalu buka Settings → General → Usage."}</small>`;
+  const bonus=s.bonusKnown
+   ?`<div class="usage-row"><span>Bonus</span><b>Sisa ${fmtPct(s.bonus)}</b></div>
+     <div class="usage-bar bonus"><i style="width:${s.bonus}%"></i></div>
+     ${s.bonusLabel?`<small>${esc(s.bonusLabel)}</small>`:""}`
+   :s.bonusLabel
+    ?`<div class="usage-row"><span>Bonus</span><b>${esc(s.bonusLabel)}</b></div>`
+    :`<div class="usage-row"><span>Bonus</span><b>Belum terbaca</b></div>`;
+  const updated=s.usageUpdatedAt
+   ?`<small class="usage-updated">Otomatis dari ${esc(s.usageSource||"halaman Muse")} · ${esc(fmtUsageTime(s.usageUpdatedAt))}</small>`:"";
+  return `<div class="mana-item usage-item">
+   <div class="usage-head"><b>${esc(s.name)}</b><small>slot ${i+1} · ${esc(s.status)}</small></div>
+   ${weekly}${bonus}${updated}</div>`;
+ }).join("");
+}
 
 /* settings */
 /* Lisensi Pro nyata: server memeriksa kode + ikatan 1 perangkat.
@@ -613,7 +677,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.5.0",APP_VERSION_CODE=150;
+const APP_VERSION="1.5.1",APP_VERSION_CODE=151;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

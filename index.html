@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SenkuMulti — Multi Login Muse</title>
-<meta name="description" content="SenkuMulti: kelola banyak sesi Muse dalam satu aplikasi. 20 slot Pro, Muse Talk, Broadcast, Auto Approve berpagar, Bank API Key lokal, monitor token.">
+<meta name="description" content="SenkuMulti: kelola banyak sesi Muse dalam satu aplikasi. 20 slot Pro, Muse Talk, Broadcast, Auto Approve berpagar, Bank API Key lokal, Monitor Token otomatis dari halaman Muse slot.">
 <meta name="theme-color" content="#03201a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -161,7 +161,7 @@
 
 <section id="tab-mana" class="panel">
   <h2>Statistik · Monitor Token</h2>
-  <p class="hint">Geser sesuai sisa Token tiap slot. Di bawah 25% merah — istirahat, jangan dipaksa.</p>
+  <p class="hint">Otomatis terbaca saat slot Muse dibuka. Jika belum muncul, di slot itu buka <b>Settings → General → Usage</b>, tunggu beberapa detik, lalu kembali. Di bawah 25% merah — istirahat, jangan dipaksa.</p>
   <div id="manaList"></div>
 </section>
 
@@ -194,7 +194,7 @@
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.5.0</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.5.1</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
   </div>
@@ -215,7 +215,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.5.0</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.5.1</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">

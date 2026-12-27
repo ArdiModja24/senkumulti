@@ -280,3 +280,15 @@ body[data-theme=mint] input[type=range]{accent-color:var(--mint)}
 .talk-label{display:block;color:var(--muted);font-size:14px;margin:12px 0 6px}
 #talkInput{width:100%}
 @media(max-width:560px){.talk-participant{flex-direction:column}.talk-actions{justify-content:flex-start}}
+
+/* Monitor Token otomatis v1.5.1 */
+.usage-item{display:block}
+.usage-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:10px}
+.usage-head small,.usage-item small{color:var(--muted)}
+.usage-row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-top:12px}
+.usage-bar{height:10px;border-radius:999px;background:#ffffff1c;overflow:hidden;margin:7px 0}
+.usage-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--teal,#14b8a6),var(--mint,#2ee6a8));transition:width .35s ease}
+.usage-bar.bonus i{background:linear-gradient(90deg,#f59e0b,#facc15)}
+.usage-bar.low i{background:linear-gradient(90deg,#ef4444,#f97316)}
+.usage-low{color:var(--danger)!important}
+.usage-updated{display:block;margin-top:12px}
