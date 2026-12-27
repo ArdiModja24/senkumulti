@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
   res.status(database ? 200 : 500).json({
     ok: database,
     app: "SenkuMulti",
-    version: "1.4.5",
+    version: "1.4.6",
     databaseConfigured: Boolean(process.env.DATABASE_URL),
     database,
     activeLicenses: licenses,

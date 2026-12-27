@@ -37,6 +37,7 @@ button.danger{background:transparent;color:var(--danger);border-color:var(--dang
 .premium,.pro-banner{display:flex;align-items:center;gap:12px;border-radius:18px;padding:16px;margin-top:8px;
  background:linear-gradient(90deg,#3a2a05,#171106);border:1px solid #8a6a14}
 .pro-banner{background:linear-gradient(90deg,#062a6e,#0a1633);border-color:var(--line)}
+.premium[hidden],.pro-banner[hidden]{display:none!important}
 .premium div,.pro-banner div{flex:1}.premium small,.pro-banner small{display:block;color:var(--muted)}
 .crown,.rocket{font-size:32px}
 .upgrade{background:linear-gradient(180deg,#ffd94d,var(--gold));color:#3a2a00;border:0;border-radius:999px;padding:10px 20px;font-weight:800}

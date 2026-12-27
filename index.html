@@ -49,7 +49,7 @@
   <button id="addAccountBtn" class="primary big-btn">＋ Tambah Akun</button>
 
   <div class="row between" style="margin-top:26px"><h2>Manajemen Akun</h2><span aria-hidden="true">✏️</span></div>
-  <div class="premium">
+  <div class="premium" id="upgradeBannerHome">
     <span class="crown">👑</span>
     <div><b id="premiumTitle">SenkuMulti Pro</b><small>Fitur premium untuk pengalaman lebih maksimal!</small></div>
     <button class="upgrade" data-goto="settings">Upgrade</button>
@@ -141,7 +141,7 @@
 <!-- PENGATURAN -->
 <section id="tab-settings" class="panel">
   <div class="detail-head"><button class="back" data-goto="slots">‹</button><h3>Pengaturan</h3><span></span></div>
-  <div class="pro-banner gold"><span class="crown">👑</span><div><b>SenkuMulti Pro</b><small>Akses semua fitur premium dan nikmati pengalaman terbaik!</small></div><button class="upgrade" id="upgradeBtn">Upgrade</button></div>
+  <div class="pro-banner gold" id="upgradeBannerSettings"><span class="crown">👑</span><div><b>SenkuMulti Pro</b><small>Akses semua fitur premium dan nikmati pengalaman terbaik!</small></div><button class="upgrade" id="upgradeBtn">Upgrade</button></div>
   <h4 class="group-label">Pengaturan Umum</h4>
   <div class="settings-list">
     <label class="set-row">🔔 Notifikasi <input type="checkbox" class="switch" checked></label>
@@ -167,7 +167,7 @@
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.4.5</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.4.6</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
   </div>
@@ -188,7 +188,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.4.5</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.4.6</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">

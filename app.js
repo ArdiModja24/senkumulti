@@ -113,6 +113,8 @@ function applyPlan(){
  $("#planName").textContent=S.plan==="free"?"Free":"Pro";
  $("#slotTitle").textContent=slotLimit()+" Slot Muse — tiap slot sesi Muse terpisah, login dibuka dari sesi Muse slot itu sendiri.";
  $("#premiumTitle").textContent=S.plan==="free"?"Free User":"SenkuMulti Pro";
+ $("#upgradeBannerHome").hidden=isPro();
+ $("#upgradeBannerSettings").hidden=isPro();
  $$(".panel").forEach(p=>{const tab=p.id.replace("tab-","");const locked=!isPro()&&PRO_TABS.includes(tab);
    p.classList.toggle("locked-panel",locked);
    let note=p.querySelector(".lock-note");
@@ -424,7 +426,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.4.5",APP_VERSION_CODE=145;
+const APP_VERSION="1.4.6",APP_VERSION_CODE=146;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){
