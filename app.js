@@ -48,6 +48,24 @@ if(!S.cleanV140){
  S.cleanV140=true;
  try{save()}catch{}
 }
+/* v1.4.1: deteksi lama salah mengambil label chat pemilik
+   ("Anda:"/"You:") + avatar user sebagai Muse. Bersihkan sekali:
+   nama otomatis buruk dikembalikan ke "Slot N", avatar otomatisnya
+   dibuang supaya deteksi ulang mengambil Muse yang benar.
+   Nama/avatar manual tidak disentuh. */
+const BAD_DETECT_NAME=/^(anda|you|kamu|saya|me|user|pengguna|owner|pemilik)\s*[:：]?$/i;
+if(!S.cleanV141){
+ S.slots.forEach((sl,i)=>{
+  const badName=BAD_DETECT_NAME.test(String(sl.name||"").trim())||
+    BAD_DETECT_NAME.test(String(sl.detectedName||"").trim());
+  if(badName&&sl.nameSource!=="manual"){
+   sl.name="Slot "+(i+1);sl.nameSource="";sl.detectedName="";
+   if(sl.avatarSource==="auto"){sl.avatar="";sl.avatarSource="";sl.avatarDetectVersion=0}
+  }
+ });
+ S.cleanV141=true;
+ try{save()}catch{}
+}
 const isPro=()=>S.plan!=="free";
 const slotLimit=()=>isPro()?20:10;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -143,16 +161,23 @@ function markSlotActive(i,url){
 function applyDetected(i,name,avatar,diag){
  const sl0=S.slots[i];if(sl0&&diag)sl0.detectDiag=String(diag).slice(0,200);
  const sl=S.slots[i];if(!sl)return;
- name=String(name||"").trim();
- if(name&&name.length<=40&&sl.nameSource!=="manual"&&
+ name=String(name||"").trim().replace(/[:：]+$/,"").trim();
+ const validName=!!name&&name.length<=40&&!BAD_DETECT_NAME.test(name);
+ if(!validName)name="";
+ if(name&&sl.nameSource!=="manual"&&
     (sl.nameSource==="auto"||/^Slot \d+$/.test(sl.name))){
    sl.name=name;sl.nameSource="auto";sl.detectedName=name;
  }
  avatar=String(avatar||"");
- if(avatar&&avatar.length<=450000&&sl.avatarSource!=="manual"&&
+ /* Avatar hanya diterima berpasangan nama Muse valid (laporan ini,
+    atau nama Muse otomatis yang sudah tersimpan) — avatar pemilik
+    tanpa pasangan nama Muse tidak boleh nempel ke slot. */
+ const pairedName=validName||(sl.nameSource==="auto"&&
+   sl.detectedName&&!BAD_DETECT_NAME.test(sl.detectedName));
+ if(pairedName&&avatar&&avatar.length<=450000&&sl.avatarSource!=="manual"&&
     !GENERIC_AVATAR.test(avatar)&&
     (avatar.startsWith("data:image/")||avatar.startsWith("https://"))){
-   sl.avatar=avatar;sl.avatarSource="auto";sl.avatarDetectVersion=140;
+   sl.avatar=avatar;sl.avatarSource="auto";sl.avatarDetectVersion=141;
  }
 }
 window.onSlotReturn=(slot,url,loggedIn,name,avatar,diag)=>{
@@ -322,7 +347,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.4.0",APP_VERSION_CODE=140;
+const APP_VERSION="1.4.1",APP_VERSION_CODE=141;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

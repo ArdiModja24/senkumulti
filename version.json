@@ -1,9 +1,9 @@
 {
   "app": "SenkuMulti",
-  "versionName": "1.4.0",
-  "versionCode": 140,
+  "versionName": "1.4.1",
+  "versionCode": 141,
   "apkUrl": "https://senkumulti.vercel.app/SenkuMulti.apk",
-  "sha256": "fd24906188dddc19bb0247db40407159f12871e311d9aa1ad9faedf9ec5febe7",
+  "sha256": "83f8ac08bb41c53b130836cf09044281f0dfe12605696f071dd3b9f1add52ba8",
   "size": 926659,
-  "notes": "Baru: avatar Muse asli, bukan logo generik. Deteksi menolak SVG/logo/ikon/default dan gambar flat khas logo, lalu mencari avatar dari profil tersimpan, API profil, dan elemen avatar dekat nama Muse. Avatar otomatis lama yang salah dibersihkan sekali untuk deteksi ulang; avatar manual aman. Buka slot, tunggu halaman Muse termuat, lalu kembali."
+  "notes": "Perbaikan deteksi avatar: label chat pemilik (Anda:/You:) dan profil user/owner tidak lagi diambil sebagai Muse. Nama+avatar yang diambil harus Muse/assistant; avatar hanya diterima berpasangan nama Muse valid. Slot yang kemarin jadi Anda: dibersihkan otomatis, buka slotnya lagi, tunggu halaman Muse termuat, lalu kembali."
 }
