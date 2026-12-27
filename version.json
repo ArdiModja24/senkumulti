@@ -1,9 +1,9 @@
 {
   "app": "SenkuMulti",
-  "versionName": "1.4.1",
-  "versionCode": 141,
+  "versionName": "1.4.2",
+  "versionCode": 142,
   "apkUrl": "https://senkumulti.vercel.app/SenkuMulti.apk",
-  "sha256": "83f8ac08bb41c53b130836cf09044281f0dfe12605696f071dd3b9f1add52ba8",
-  "size": 926659,
-  "notes": "Perbaikan deteksi avatar: label chat pemilik (Anda:/You:) dan profil user/owner tidak lagi diambil sebagai Muse. Nama+avatar yang diambil harus Muse/assistant; avatar hanya diterima berpasangan nama Muse valid. Slot yang kemarin jadi Anda: dibersihkan otomatis, buka slotnya lagi, tunggu halaman Muse termuat, lalu kembali."
+  "sha256": "5b090297bc6e969e49f80ae71a457d7689fe4bb5e0beedbc7f40b0aefd6e8b7e",
+  "size": 930755,
+  "notes": "Perbaikan tampilan: header satu baris rapi (logo + SenkuMulti sejajar, tidak lagi menutupi tombol Tambah Akun saat scroll), avatar memenuhi lingkaran dengan crop tengah + trim padding transparan dan fallback huruf bila gambar gagal (tidak lagi gambar kecil rusak di atas latar hijau), avatar otomatis lama dibersihkan sekali untuk deteksi ulang. Titik tiga di kanan kartu slot sekarang tombol besar 48px: ketuk untuk membuka detail akun (edit nama/avatar), detail digulir sampai terlihat. Klik kartu tetap langsung masuk akun."
 }

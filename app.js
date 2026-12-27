@@ -66,6 +66,20 @@ if(!S.cleanV141){
  S.cleanV141=true;
  try{save()}catch{}
 }
+/* v1.4.2: avatar otomatis lama bisa tampil rusak (gambar kecil di
+   pojok / latar hijau) karena crop + render lama. Bersihkan sekali
+   supaya deteksi ulang; nama Muse yang benar + avatar manual aman.
+   Nama pemilik buruk dibersihkan lagi untuk yang melewati v1.4.1. */
+if(!S.cleanV142){
+ S.slots.forEach((sl,i)=>{
+  if(BAD_DETECT_NAME.test(String(sl.name||"").trim())&&sl.nameSource!=="manual"){
+   sl.name="Slot "+(i+1);sl.nameSource="";sl.detectedName="";
+  }
+  if(sl.avatarSource==="auto"){sl.avatar="";sl.avatarSource="";sl.avatarDetectVersion=0}
+ });
+ S.cleanV142=true;
+ try{save()}catch{}
+}
 const isPro=()=>S.plan!=="free";
 const slotLimit=()=>isPro()?20:10;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -90,20 +104,23 @@ $("#themeSelect").onchange=e=>{S.theme=e.target.value;document.body.dataset.them
 /* slots */
 const GENERIC_AVATAR=/logo|favicon|icon|brand|wordmark|placeholder|default|generic|monogram|silhouette|sprite|emoji|\.svg(\?|#|$)/i;
 const avatarSrc=s=>s.avatar&&!GENERIC_AVATAR.test(s.avatar)&&(s.avatar.startsWith("data:image/")||s.avatar.startsWith("https://"))?s.avatar:"";
-function avatarHTML(s){return avatarSrc(s)
- ?`<span class="avatar has-img"><img src="${esc(avatarSrc(s))}" alt=""></span>`
- :`<span class="avatar">${esc((s.name||"M")[0].toUpperCase())}</span>`}
+function avatarHTML(s){const letter=esc((s.name||"M")[0].toUpperCase());
+ return avatarSrc(s)
+ ?`<span class="avatar has-img"><span class="avatar-letter">${letter}</span><img src="${esc(avatarSrc(s))}" alt="" onerror="this.remove()"></span>`
+ :`<span class="avatar">${letter}</span>`}
 function dotClass(st){return st==="Aktif"||st==="Login"?"on":st==="Limit"?"limit":st==="Istirahat"?"rest":""}
 function renderSlots(){
  const lim=slotLimit();let active=0;
  $("#slotGrid").innerHTML=S.slots.map((s,i)=>{const locked=i>=lim;if(!locked&&(s.status==="Aktif"||s.status==="Login"))active++;
   const badge=s.status==="Aktif"||s.status==="Login"?"Aktif":s.status;
   const bc=s.status==="Aktif"||s.status==="Login"?"":s.status==="Limit"?" limit":s.status==="Istirahat"?" rest":" off";
-  return `<button class="slot ${i===S.selected?"selected":""} ${locked?"locked":""}" data-i="${i}">
+  return `<div class="slot ${i===S.selected?"selected":""} ${locked?"locked":""}" data-i="${i}">
+   <button type="button" class="slot-main" data-open="${i}" aria-label="Buka akun ${esc(s.name)}">
    ${avatarHTML(s)}
    <span class="meta"><b>${esc(s.name)}</b><small>Slot ${i+1}${locked?" · 🔒 PRO":""} · Token ${s.mana}%</small>
    <span class="bar ${s.mana<25?"low":""}"><i style="width:${s.mana}%"></i></span></span>
-   <span class="badge${bc}">${locked?"Pro":esc(badge)}</span><span class="dots">⋮</span></button>`}).join("");
+   <span class="badge${bc}">${locked?"Pro":esc(badge)}</span></button>
+   <button type="button" class="dots-btn" data-detail="${i}" aria-label="Detail akun ${esc(s.name)}" title="Detail akun">⋮</button></div>`}).join("");
  $("#slotCount").textContent=active+" aktif / "+lim+" slot";
  $("#totalCount").textContent=active+" Akun";
  const act=S.slots.map((s,i)=>({s,i})).filter(x=>x.i<lim&&(x.s.status==="Aktif"||x.s.status==="Login"));
@@ -114,17 +131,23 @@ function renderSlots(){
   :'<p class="hint">Belum ada akun aktif. Tambah akun untuk mulai.</p>';
  $$("#activeGrid .active-card").forEach(el=>el.onclick=()=>{S.selected=+el.dataset.i;save();renderSlots();
    $("#slotDetail").scrollIntoView({behavior:"smooth"})});
- $$(".slot").forEach(el=>el.onclick=e=>{const i=+el.dataset.i;
+ $$("#slotGrid [data-open]").forEach(el=>el.onclick=()=>{const i=+el.dataset.open;
    if(i>=slotLimit()){alert("Slot 11–20 khusus Pro.");return}
    S.selected=i;save();renderSlots();fillDetail();
-   /* Klik kartu slot langsung masuk akun/sesi Muse-nya.
-      Ketuk ⋮ di kanan kartu untuk detail saja (edit nama/avatar). */
-   if(!(e.target&&e.target.classList&&e.target.classList.contains("dots")))openSlotSession(i)});
+   /* Klik kartu slot langsung masuk akun/sesi Muse-nya. */
+   openSlotSession(i)});
+ $$("#slotGrid [data-detail]").forEach(el=>el.onclick=e=>{e.stopPropagation();
+   const i=+el.dataset.detail;
+   if(i>=slotLimit()){alert("Slot 11–20 khusus Pro.");return}
+   S.selected=i;save();renderSlots();fillDetail();
+   /* Titik tiga = detail saja (edit nama/avatar): gulir sampai
+      detailnya benar-benar terlihat, bukan diam di bawah daftar. */
+   $("#slotDetail").scrollIntoView({behavior:"smooth",block:"start"})});
  fillDetail();
 }
 function fillDetail(){const s=S.slots[S.selected];$("#detailTitle").textContent=s.name;
  const da=$("#detailAvatar");
- if(avatarSrc(s))da.innerHTML=`<img src="${esc(avatarSrc(s))}" alt="">`;
+ if(avatarSrc(s))da.innerHTML=`<span class="avatar-letter">${esc((s.name||"M")[0].toUpperCase())}</span><img src="${esc(avatarSrc(s))}" alt="" onerror="this.remove()">`;
  else da.textContent=(s.name||"M")[0].toUpperCase();
  $("#removeAvatarBtn").hidden=!s.avatar;
  const dh=$("#detectHint");
@@ -177,7 +200,7 @@ function applyDetected(i,name,avatar,diag){
  if(pairedName&&avatar&&avatar.length<=450000&&sl.avatarSource!=="manual"&&
     !GENERIC_AVATAR.test(avatar)&&
     (avatar.startsWith("data:image/")||avatar.startsWith("https://"))){
-   sl.avatar=avatar;sl.avatarSource="auto";sl.avatarDetectVersion=141;
+   sl.avatar=avatar;sl.avatarSource="auto";sl.avatarDetectVersion=142;
  }
 }
 window.onSlotReturn=(slot,url,loggedIn,name,avatar,diag)=>{
@@ -347,7 +370,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.4.1",APP_VERSION_CODE=141;
+const APP_VERSION="1.4.2",APP_VERSION_CODE=142;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

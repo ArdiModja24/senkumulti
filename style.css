@@ -225,3 +225,35 @@ body[data-theme=mint] input[type=range]{accent-color:var(--mint)}
 .detail-actions{grid-template-columns:repeat(4,1fr)}
 .detail-actions button{padding:15px 3px}
 .detail-actions span{font-size:12px;line-height:1.25}
+
+/* ===== v1.4.2: header satu baris, avatar penuh, titik tiga besar =====
+   .brand sebelumnya bukan flex: logo menumpuk di atas judul, header
+   jadi tinggi dan menutupi tombol Tambah Akun saat scroll. */
+.topbar{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;z-index:20;
+ background:var(--navy);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.brand>div{min-width:0}
+.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-logo{flex:0 0 46px}
+.topbar .icon-btn,.topbar .pro-chip{flex:0 0 auto}
+#slotDetail,.card{scroll-margin-top:96px}
+/* Avatar: img absolut memenuhi lingkaran (sebelumnya item grid dengan
+   ukuran % bisa menyusut jadi gambar kecil di pojok + latar hijau).
+   Huruf inisial di belakangnya = fallback bila gambar gagal dimuat. */
+.avatar{position:relative}
+.avatar .avatar-letter{position:absolute;inset:0;display:grid;place-items:center}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;
+ object-fit:cover;object-position:center;border-radius:50%}
+.detail-avatar{position:relative}
+.detail-avatar .avatar-letter{position:absolute;inset:0;display:grid;place-items:center}
+.detail-avatar img{position:absolute;inset:0;width:100%;height:100%;
+ object-fit:cover;object-position:center;border-radius:50%}
+/* Kartu slot: area utama + tombol titik tiga terpisah 48px */
+.slot{padding:8px 8px 8px 15px;gap:6px}
+.slot-main{display:flex;align-items:center;gap:13px;flex:1;min-width:0;
+ background:none;border:0;padding:5px 0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.dots-btn{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;
+ background:transparent;border:0;border-radius:14px;color:var(--muted);
+ font-size:24px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dots-btn:active{background:var(--card2);color:var(--cyan)}
