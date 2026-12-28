@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="id.senkustudio.senkumulti"
+    android:versionCode="173"
+    android:versionName="1.6.13">
+
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Update dari dalam aplikasi: installer Android tetap meminta izin pengguna sekali -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Tautan rekomendasi Proton VPN: Play Store + browser https -->
+    <queries>
+        <package android:name="com.android.vending" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="market" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
+    <application
+        android:label="SenkuMulti"
+        android:icon="@drawable/ic_launcher"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="false"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:debuggable="false"
+        android:hardwareAccelerated="true">
+        <activity android:name=".MainActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider android:name=".ApkProvider"
+            android:authorities="id.senkustudio.senkumulti.apkprovider"
+            android:exported="false" android:grantUriPermissions="true" />
+        <activity android:name=".Slot1Activity" android:process=":slot1" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot2Activity" android:process=":slot2" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot3Activity" android:process=":slot3" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot4Activity" android:process=":slot4" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot5Activity" android:process=":slot5" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot6Activity" android:process=":slot6" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot7Activity" android:process=":slot7" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot8Activity" android:process=":slot8" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot9Activity" android:process=":slot9" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot10Activity" android:process=":slot10" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot11Activity" android:process=":slot11" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot12Activity" android:process=":slot12" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot13Activity" android:process=":slot13" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot14Activity" android:process=":slot14" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot15Activity" android:process=":slot15" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot16Activity" android:process=":slot16" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot17Activity" android:process=":slot17" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot18Activity" android:process=":slot18" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot19Activity" android:process=":slot19" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".Slot20Activity" android:process=":slot20" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" />
+    </application>
+</manifest>
