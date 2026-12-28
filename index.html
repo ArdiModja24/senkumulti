@@ -53,7 +53,7 @@
   <div class="premium" id="upgradeBannerHome">
     <span class="crown">👑</span>
     <div><b id="premiumTitle">SenkuMulti Pro</b><small>20 slot + fitur premium · Rp49.000 sekali bayar, selamanya</small></div>
-    <button class="upgrade" data-goto="settings">Beli Pro</button>
+    <button type="button" class="upgrade" id="buyProHomeBtn">Beli Pro</button>
   </div>
   <div id="slotGrid" class="account-list"></div>
 
@@ -239,7 +239,7 @@
     <div class="set-row"><span>⬆️ Update Aplikasi</span><button type="button" id="updateBtn" class="primary update-btn">Cek Update</button></div>
     <p class="hint update-inline-msg" id="updateInlineMsg" role="status" aria-live="polite">Ketuk Cek Update untuk memeriksa versi terbaru.</p>
     <button type="button" class="primary update-manual-btn" hidden>⬇️ Unduh APK resmi manual</button>
-    <div class="set-row set-info"><span>ℹ️ Tentang SenkuMulti<small>Versi 1.6.11 · Kerajaan Sains. Free: 10 slot + Broadcast. Pro: 20 slot, Muse Talk, Bank API Key lokal, Monitor Token.</small></span></div>
+    <div class="set-row set-info"><span>ℹ️ Tentang SenkuMulti<small>Versi 1.6.12 · Kerajaan Sains. Free: 10 slot + Broadcast. Pro: 20 slot, Muse Talk, Bank API Key lokal, Monitor Token.</small></span></div>
     <div class="set-row set-info"><span>❓ Bantuan &amp; Dukungan<small>Domain resmi multi.senkustudio.my.id. Update lewat Pengaturan → Cek Update. Lisensi Pro 1 perangkat; pindah HP minta reset ke admin. Lupa kode lisensi? Klaim ke senku@senkustudio.my.id wajib dengan bukti pembayaran — tanpa bukti, klaim hangus.</small></span></div>
   </div>
   <div class="card">
@@ -262,7 +262,7 @@
     <div class="buy-pro" id="buyProBox">
       <div class="buy-pro-copy"><b>👑 SenkuMulti Pro</b><small>20 slot, Muse Talk, Bank API Key, dan Monitor Token.</small><small><b>Rp49.000</b> · sekali bayar · selamanya · 1 perangkat</small></div>
       <button type="button" id="buyProBtn" class="buy-pro-btn">Beli Pro<span>Rp49.000</span></button>
-      <p class="hint buy-pro-msg" id="buyProMsg" role="status" aria-live="polite">Pembayaran aman lewat Lynk. Setelah bayar, kode lisensi dikirim manual lalu diaktifkan di bawah ini.</p>
+      <p class="hint buy-pro-msg" id="buyProMsg" role="status" aria-live="polite">Pembayaran lewat halaman produk resmi Lynk. Baca ketentuan lisensinya, lalu setelah bayar kode unik dikirim manual untuk diaktifkan di bawah ini.</p>
     </div>
     <div class="row"><input id="licenseCode" placeholder="Kode lisensi Pro" style="flex:1" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="licenseBtn" class="primary">Aktifkan Pro</button></div>
     <p class="hint" id="licenseMsg">Masukkan kode lisensi untuk mengaktifkan Pro.</p>
@@ -281,7 +281,7 @@
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.6.11</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.6.12</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <button type="button" id="updateBtn2" class="primary update-btn update-btn-big">⬆️ Cek Update</button>
     <button type="button" class="primary update-manual-btn" hidden>⬇️ Unduh APK resmi manual</button>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
@@ -304,7 +304,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.6.11</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.6.12</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">

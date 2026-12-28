@@ -445,3 +445,18 @@ deploy ketiganya bersama.
   Klaim Lisensi via Email (template siap isi) + Salin Email.
 - Allowlist native openExternal menerima mailto persis ke
   senku@senkustudio.my.id saja.
+
+
+## v1.6.12 (2026-12-28) — Beli Pro tersambung ke Lynk resmi
+- Produk Lynk resmi terbit: https://lynk.id/dexsenku/py7d0zyz8gn0
+  (checkout: https://lynk.id/dexsenku/py7d0zyz8gn0/checkout). Harga Rp49.000 sekali bayar,
+  selamanya, 1 lisensi untuk 1 perangkat.
+- Semua tombol "Beli Pro" (banner Beranda, banner Pengaturan,
+  kartu Lisensi) membuka halaman produk resmi Lynk, bukan checkout
+  langsung, supaya pembeli membaca fitur + ketentuan lisensi
+  sebelum membayar. Status "segera dibuka" dihapus.
+- Kode lisensi unik tetap dibuat/dikirim manual setelah pembayaran
+  terverifikasi. Lupa kode: klaim ke senku@senkustudio.my.id wajib
+  bukti pembayaran; tanpa bukti, klaim hangus.
+- Validator JS + allowlist native `openExternal` tetap hanya
+  menerima https://lynk.id/<path> atau https://www.lynk.id/<path>.

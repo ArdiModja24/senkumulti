@@ -1082,11 +1082,11 @@ if(S.licenseCode){
   }}).catch(()=>{licenseVerifying=false;applyPlan()});
 }
 /* Tombol Beli Pro Rp49.000 (sekali bayar, selamanya, 1 perangkat).
-   PLACEHOLDER AMAN: URL sengaja kosong sampai halaman Lynk resmi
-   SenkuMulti diterbitkan — jangan isi tebakan nama toko/produk,
-   bisa mengarah ke toko orang lain. Setelah link resmi ada, isi
-   konstanta ini saja; handler + allowlist native sudah siap. */
-const PRO_PURCHASE_URL="";
+   URL produk Lynk resmi SenkuMulti. Sengaja halaman produk, bukan
+   checkout langsung, supaya pembeli membaca fitur + ketentuan
+   lisensi sebelum membayar. Kode unik dikirim manual setelah
+   pembayaran terverifikasi. */
+const PRO_PURCHASE_URL="https://lynk.id/dexsenku/py7d0zyz8gn0";
 function validProPurchaseUrl(u){try{const x=new URL(String(u||"").trim());
  return x.protocol==="https:"&&["lynk.id","www.lynk.id"].includes(x.hostname)
   &&x.pathname.length>1&&!x.username&&!x.password&&!x.port?x.href:""}catch{return""}}
@@ -1094,11 +1094,11 @@ function openProPurchase(){
  const msg=$("#buyProMsg"),setMsg=t=>{if(msg)msg.textContent=t};
  const url=validProPurchaseUrl(PRO_PURCHASE_URL);
  if(!url){
-  setMsg("🛒 Pembayaran Pro via Lynk segera dibuka — Rp49.000 sekali bayar, selamanya, 1 perangkat. Tombol ini akan langsung menuju halaman pembayaran resmi SenkuMulti setelah link-nya diterbitkan.");
+  setMsg("❌ Link pembayaran resmi belum terbaca. Buka Lynk resmi SenkuMulti di browser: https://lynk.id/dexsenku/py7d0zyz8gn0");
   const box=$("#buyProBox");if(box)box.scrollIntoView({behavior:"smooth",block:"center"});
   return;
  }
- setMsg("Membuka halaman pembayaran resmi SenkuMulti di Lynk…");
+ setMsg("Membuka halaman produk resmi SenkuMulti Pro di Lynk…");
  let opened=false;
  try{if(window.Android&&Android.openExternal)opened=Android.openExternal(url)!==false}catch{opened=false}
  if(opened)return;
@@ -1108,6 +1108,7 @@ function openProPurchase(){
  const box=$("#buyProBox");if(box)box.scrollIntoView({behavior:"smooth",block:"center"});
 }
 $("#buyProBtn").onclick=openProPurchase;
+const buyProHomeBtn=$("#buyProHomeBtn");if(buyProHomeBtn)buyProHomeBtn.onclick=openProPurchase;
 /* ===== Klaim lisensi lupa kode (v1.6.11) =====
    Email klaim resmi + template siap isi. Bukti pembayaran WAJIB:
    tanpa bukti, klaim hangus — ditegaskan di UI dan di template. */
@@ -1397,7 +1398,7 @@ $("#avatarInput").onchange=e=>{
    version.json dua host resmi); fetch JS hanya untuk web, dan web
    mencoba beberapa alamat resmi. Bila semua gagal, tombol Unduh
    APK resmi manual muncul supaya pengguna tidak mentok. */
-const APP_VERSION="1.6.11",APP_VERSION_CODE=171;
+const APP_VERSION="1.6.12",APP_VERSION_CODE=172;
 const APK_MANUAL_URL="https://multi.senkustudio.my.id/SenkuMulti.apk";
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 let updateFallbackTried=false,updateRecheckTried=false;
