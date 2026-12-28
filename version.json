@@ -1,9 +1,9 @@
 {
  "apkUrl": "https://multi.senkustudio.my.id/SenkuMulti.apk",
  "app": "SenkuMulti",
- "notes": "Tombol Beli Pro kini membuka produk Lynk resmi SenkuMulti Pro Rp49.000 sekali bayar selamanya untuk 1 perangkat. Baca ketentuan lisensi di halaman produk sebelum membayar; kode unik dikirim manual setelah pembayaran terverifikasi. Lupa kode? Klaim ke senku@senkustudio.my.id wajib bukti pembayaran, tanpa bukti hangus.",
- "sha256": "a7de0e5ffc23bbc2f61ee31c40349a4500f323c69b31593c1242b822ba16ef91",
+ "notes": "Motion lebih ringan: pindah panel lebih cepat dan aplikasi menghormati pengaturan kurangi gerakan di HP. Tombol Beli Pro membuka produk Lynk resmi SenkuMulti Pro Rp49.000 sekali bayar selamanya untuk 1 perangkat; setelah pembayaran, kode lisensi unik dikirim otomatis ke email pembelian. Lupa kode? Klaim ke senku@senkustudio.my.id wajib bukti pembayaran, tanpa bukti hangus.",
+ "sha256": "414518afcb83bb7ba665b749a1814da390c28de95586c6dd8a4592e8439fc3e0",
  "size": 1061982,
- "versionCode": 172,
- "versionName": "1.6.12"
+ "versionCode": 173,
+ "versionName": "1.6.13"
 }

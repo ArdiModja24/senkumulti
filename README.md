@@ -481,3 +481,11 @@ deploy ketiganya bersama.
 - Tes lokal: `npm run check && npm test` (13 tes webhook SenkuMulti).
   Belum deploy; copy publik tetap manual sampai uji beli live lulus.
   Catatan aktivasi: `~/workspace/senkumulti-pembayaran/OTOMATISASI-LISENSI-LYNK.md`.
+
+## v1.6.13 (2026-12-28) — Motion lebih ringan
+- Ganti panel: fade 120ms opacity saja (sebelumnya 250ms + geser),
+  terasa lebih cepat saat pindah tab.
+- Hormati prefers-reduced-motion: animasi panel/splash dan
+  transition switch/nav/progress dimatikan.
+- Easing switch, ikon nav, progress bar, dan splash memakai
+  cubic-bezier(0.23,1,0.32,1). Tampilan lain tidak berubah.

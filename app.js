@@ -1398,7 +1398,7 @@ $("#avatarInput").onchange=e=>{
    version.json dua host resmi); fetch JS hanya untuk web, dan web
    mencoba beberapa alamat resmi. Bila semua gagal, tombol Unduh
    APK resmi manual muncul supaya pengguna tidak mentok. */
-const APP_VERSION="1.6.12",APP_VERSION_CODE=172;
+const APP_VERSION="1.6.13",APP_VERSION_CODE=173;
 const APK_MANUAL_URL="https://multi.senkustudio.my.id/SenkuMulti.apk";
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 let updateFallbackTried=false,updateRecheckTried=false;
