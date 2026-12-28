@@ -1334,7 +1334,7 @@ $("#avatarInput").onchange=e=>{
  img.src=url;
 };
 
-/* ===== Update Aplikasi dari dalam aplikasi (v1.6.8) =====
+/* ===== Update Aplikasi dari dalam aplikasi (v1.6.9) =====
    Akar "Failed to fetch" di HP bos (v1.6.6): dashboard APK dimuat
    dari file:// dan WebView melarang fetch cross-origin dari origin
    file (allowUniversalAccessFromFileURLs=false), jadi jalur
@@ -1345,7 +1345,7 @@ $("#avatarInput").onchange=e=>{
    version.json dua host resmi); fetch JS hanya untuk web, dan web
    mencoba beberapa alamat resmi. Bila semua gagal, tombol Unduh
    APK resmi manual muncul supaya pengguna tidak mentok. */
-const APP_VERSION="1.6.8",APP_VERSION_CODE=168;
+const APP_VERSION="1.6.9",APP_VERSION_CODE=169;
 const APK_MANUAL_URL="https://multi.senkustudio.my.id/SenkuMulti.apk";
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 let updateFallbackTried=false,updateRecheckTried=false;

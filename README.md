@@ -400,3 +400,25 @@ deploy ketiganya bersama.
 - Transisi: HP di v1.6.6/v1.6.7 tetap unduh APK resmi sekali dan
   pasang di atas aplikasi lama; sesudah v1.6.8, Cek Update harus
   membalas "Sudah versi terbaru v1.6.8" atau update berikutnya.
+
+## v1.6.9 (2026-12-28) — Bridge native kosong: anotasi terbuang R8
+- Akar "metode update aplikasi tidak terbaca; cadangan: bridge
+  update tidak tersedia" di v1.6.8 (dan tombol Unduh APK resmi
+  manual tidak redirect): keep.pro tidak punya
+  `-keepattributes *Annotation*`, jadi R8 membuang anotasi
+  @JavascriptInterface dari dex. Nama metode tetap ada di dex,
+  tapi WebView Android hanya mengekspos metode beranotasi itu ke
+  JS — window.Android ada tapi kosong sejak obfuscate v1.5.9.
+  Itu juga menjelaskan Export blob sukses palsu dan tombol
+  Proton/Export/Cek Update yang terasa mati.
+- Perbaikan: keepattributes *Annotation* +
+  RuntimeVisible/InvisibleAnnotations, keep eksplisit Bridge dan
+  DetectBridge. Verifikasi dexdump -a: anotasi
+  VISIBILITY_RUNTIME @JavascriptInterface menempel di semua
+  metode bridge (sebelumnya 0).
+- Jaring pengaman: WebViewClient meneruskan URL persis APK resmi
+  ke browser bila tombol manual jatuh ke location.assign.
+- Transisi sekali: HP di v1.6.8 bridge-nya mati, jadi unduh
+  https://multi.senkustudio.my.id/SenkuMulti.apk dari browser HP
+  dan pasang di atas aplikasi lama (jangan uninstall). Sesudah
+  v1.6.9, Cek Update harus membalas "Sudah versi terbaru v1.6.9".

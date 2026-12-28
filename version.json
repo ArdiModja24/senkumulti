@@ -1,9 +1,9 @@
 {
  "apkUrl": "https://multi.senkustudio.my.id/SenkuMulti.apk",
  "app": "SenkuMulti",
- "notes": "Cek Update diperbaiki: jalur cadangan kini native (POST /api/version meniru jalur lisensi), bukan fetch WebView yang terblokir dari file://. Bila semua jalur gagal, tombol Unduh APK resmi manual muncul.",
- "sha256": "033bf6e872b3964d1762198a0b39f684bf6a66e2ae97c859221ada2b82555263",
+ "notes": "Perbaikan besar bridge aplikasi: anotasi @JavascriptInterface yang terbuang saat obfuscate kini dipertahankan, jadi Cek Update, Export Cadangan, tombol manual, dan fitur native lain benar-benar terbaca lagi di HP.",
+ "sha256": "a15087d6b379b3db8ec0e4d3a6c4fd429234bc3e47565599f0732e0b4e0f5b0f",
  "size": 1057886,
- "versionCode": 168,
- "versionName": "1.6.8"
+ "versionCode": 169,
+ "versionName": "1.6.9"
 }
