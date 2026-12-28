@@ -372,3 +372,31 @@ deploy ketiganya bersama.
   perlu unduh APK resmi sekali dari multi.senkustudio.my.id dan
   pasang di atas aplikasi lama; sesudah v1.6.6 terpasang, Cek
   Update punya jalur cadangan + alasan gagal yang terlihat.
+
+## v1.6.7 (2026-12-28) — Export pilih tempat simpan
+- Export Cadangan membuka pemilih tempat simpan Android (SAF);
+  sukses hanya setelah file benar-benar tertulis, batal/gagal
+  dilaporkan apa adanya. Sukses palsu unduhan blob dimatikan.
+
+## v1.6.8 (2026-12-28) — Cek Update "Failed to fetch" di HP bos
+- Akar: dashboard APK dimuat dari file:// dan WebView melarang
+  fetch cross-origin dari origin file
+  (allowUniversalAccessFromFileURLs=false), jadi jalur cadangan
+  JS fetch version.json di v1.6.6 pasti "Failed to fetch" walau
+  server memberi CORS. Komentar lama mengira CORS cukup — salah.
+- Native: cek versi mencoba POST /api/version domain resmi dulu
+  (meniru jalur lisensi POST /api/* yang terbukti jalan di HP
+  bos, UA Dalvik bawaan), lalu GET version.json, lalu keduanya
+  di host cadangan internal; semua alasan gagal digabung dan
+  ditampilkan. Endpoint baru api/version.js membaca version.json
+  yang sama (sumber tunggal).
+- JS: fallback di APK lewat bridge native fetchVersionFallback,
+  tidak pernah fetch file://; bridge parsial tidak jatuh ke fetch.
+  Web mencoba relatif + POST /api/version + version.json domain
+  resmi + server cadangan (domain cadangan tidak ditampilkan).
+- Bila semua jalur gagal, tombol "Unduh APK resmi manual" muncul
+  di Pengaturan (native openExternal mengizinkan persis
+  multi.senkustudio.my.id/SenkuMulti.apk).
+- Transisi: HP di v1.6.6/v1.6.7 tetap unduh APK resmi sekali dan
+  pasang di atas aplikasi lama; sesudah v1.6.8, Cek Update harus
+  membalas "Sudah versi terbaru v1.6.8" atau update berikutnya.

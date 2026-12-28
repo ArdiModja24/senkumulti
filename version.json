@@ -1,9 +1,9 @@
 {
  "apkUrl": "https://multi.senkustudio.my.id/SenkuMulti.apk",
  "app": "SenkuMulti",
- "notes": "Export Cadangan kini membuka pilihan tempat simpan file; sukses hanya setelah file benar-benar tertulis, batal/gagal dilaporkan apa adanya (tidak ada lagi sukses palsu tanpa file).",
- "sha256": "c1c65592f04e90a1627a04339437ce59d934720a911d742c5e02d098c2c154a2",
- "size": 1053790,
- "versionCode": 167,
- "versionName": "1.6.7"
+ "notes": "Cek Update diperbaiki: jalur cadangan kini native (POST /api/version meniru jalur lisensi), bukan fetch WebView yang terblokir dari file://. Bila semua jalur gagal, tombol Unduh APK resmi manual muncul.",
+ "sha256": "033bf6e872b3964d1762198a0b39f684bf6a66e2ae97c859221ada2b82555263",
+ "size": 1057886,
+ "versionCode": 168,
+ "versionName": "1.6.8"
 }

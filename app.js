@@ -1334,17 +1334,23 @@ $("#avatarInput").onchange=e=>{
  img.src=url;
 };
 
-/* ===== Update Aplikasi dari dalam aplikasi (v1.6.6 diperkuat) =====
-   Cek versi ke server resmi (version.json). Di APK jalur utama native
-   Android (unduhan, verifikasi SHA-256, installer). Bila cek native
-   gagal di jaringan HP, JS mencoba jalur cadangan fetch version.json
-   (server memberi CORS khusus file publik ini), lalu menyerahkan data
-   update ke native lewat prepareUpdate yang memvalidasi sama ketat.
-   Kegagalan menampilkan alasan aslinya, bukan pesan generik. */
-const APP_VERSION="1.6.7",APP_VERSION_CODE=167;
+/* ===== Update Aplikasi dari dalam aplikasi (v1.6.8) =====
+   Akar "Failed to fetch" di HP bos (v1.6.6): dashboard APK dimuat
+   dari file:// dan WebView melarang fetch cross-origin dari origin
+   file (allowUniversalAccessFromFileURLs=false), jadi jalur
+   cadangan JS fetch version.json di APK PASTI gagal walau server
+   memberi CORS — komentar lama yang mengira CORS cukup itu salah.
+   Sekarang: di APK semua cek versi lewat native (POST /api/version
+   meniru jalur lisensi yang terbukti jalan di HP, lalu GET
+   version.json dua host resmi); fetch JS hanya untuk web, dan web
+   mencoba beberapa alamat resmi. Bila semua gagal, tombol Unduh
+   APK resmi manual muncul supaya pengguna tidak mentok. */
+const APP_VERSION="1.6.8",APP_VERSION_CODE=168;
+const APK_MANUAL_URL="https://multi.senkustudio.my.id/SenkuMulti.apk";
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 let updateFallbackTried=false,updateRecheckTried=false;
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
+const inApk=()=>!!window.Android;
 function installedVersion(){
   try{
     if(window.Android&&Android.getVersion){
@@ -1358,6 +1364,20 @@ function setUpdateMsg(html){const el=$("#updateMsg");if(el)el.innerHTML=html;
   const inl=$("#updateInlineMsg");if(inl)inl.innerHTML=html}
 function setUpdateBtns(disabled,text){["#updateBtn","#updateBtn2"].forEach(sel=>{
   const b=$(sel);if(!b)return;b.disabled=!!disabled;if(text)b.textContent=text})}
+function showManualUpdate(show){
+  document.querySelectorAll(".update-manual-btn").forEach(b=>{b.hidden=!show});
+}
+document.querySelectorAll(".update-manual-btn").forEach(b=>{
+  b.addEventListener("click",()=>{
+    /* APK: buka browser/Play lewat native (host dikunci native).
+       Web: navigasi langsung ke APK resmi. */
+    try{
+      if(window.Android&&Android.openExternal
+        &&Android.openExternal(APK_MANUAL_URL)!==false)return;
+    }catch{}
+    location.assign(APK_MANUAL_URL);
+  });
+});
 let updateWatchdog=null;
 function armUpdateWatchdog(ms){
   clearTimeout(updateWatchdog);
@@ -1365,9 +1385,9 @@ function armUpdateWatchdog(ms){
     /* Native tidak membalas (bridge macet/jaringan menggantung):
        tombol WAJIB hidup lagi, jangan terkunci "Mengecek…" selamanya. */
     setUpdateBtns(false,updateAvailable?"⬇️ Unduh & Install v"+updateAvailable.versionName:"Cek Update");
-    setUpdateBar(null);
-    setUpdateMsg("⚠️ Pengecekan update tidak dibalas aplikasi. Ketuk <b>Cek Update</b> lagi; kalau tetap macet, unduh APK resmi dari <b>multi.senkustudio.my.id</b> lalu pasang di atas aplikasi ini (data tetap tersimpan).");
-  },ms||45000);
+    setUpdateBar(null);showManualUpdate(true);
+    setUpdateMsg("⚠️ Pengecekan update tidak dibalas aplikasi. Ketuk <b>Cek Update</b> lagi, atau ketuk <b>Unduh APK resmi manual</b> lalu pasang di atas aplikasi ini (data tetap tersimpan).");
+  },ms||60000);
 }
 function disarmUpdateWatchdog(){clearTimeout(updateWatchdog);updateWatchdog=null}
 function setUpdateBar(pct){
@@ -1380,28 +1400,57 @@ function setUpdateBar(pct){
   const v=installedVersion();
   const el=$("#appVersion");if(el)el.textContent="v"+v.name;
 })();
-/* Jalur cadangan: fetch version.json langsung. Di APK origin file://
-   bisa membaca respons karena server memberi Access-Control-Allow-Origin
-   khusus /version.json (info versi publik, tanpa data pengguna). */
-async function fetchVersionFallback(){
-  const urls=["https://multi.senkustudio.my.id/version.json?t="+Date.now(),
-    "https://senkumulti.vercel.app/version.json?t="+Date.now()];
-  let lastErr="";
-  for(const u of urls){
-    try{
-      const r=await fetch(u,{cache:"no-store"});
-      if(!r.ok)throw new Error("HTTP "+r.status);
-      return await r.json();
-    }catch(e){lastErr=String(e&&e.message||e)}
+/* Ambil info versi. Di APK WAJIB lewat native: fetch dari origin
+   file:// diblokir WebView ("Failed to fetch") apa pun CORS server.
+   Di web coba alamat relatif + domain resmi + server cadangan;
+   label alasan tidak menampilkan domain cadangan internal. */
+const versionWaiters={};let versionSeq=0;
+window.onVersionFallback=(id,status,body)=>{
+  const w=versionWaiters[id];if(!w)return;delete versionWaiters[id];
+  let data=null;try{data=JSON.parse(body)}catch{}
+  if(status===200&&data&&data.versionCode)w.resolve(data);
+  else w.reject(new Error((data&&data.error)||"server tidak terjangkau"));
+};
+async function fetchVersionInfo(){
+  if(window.Android&&Android.fetchVersionFallback){
+    return new Promise((resolve,reject)=>{
+      const id=++versionSeq;versionWaiters[id]={resolve,reject};
+      setTimeout(()=>{if(versionWaiters[id]){delete versionWaiters[id];
+        reject(new Error("timeout"))}},70000);
+      try{Android.fetchVersionFallback(id)}
+      catch(e){delete versionWaiters[id];reject(e)}
+    });
   }
-  throw new Error(lastErr||"fetch gagal");
+  if(inApk())throw new Error("bridge update tidak tersedia di aplikasi ini");
+  const tries=[
+    ["server ini","version.json?t="+Date.now(),null],
+    ["domain resmi","https://multi.senkustudio.my.id/api/version",
+      {method:"POST",headers:{"content-type":"application/json"},body:"{}"}],
+    ["domain resmi","https://multi.senkustudio.my.id/version.json?t="+Date.now(),null],
+    ["server cadangan","https://senkumulti.vercel.app/version.json?t="+Date.now(),null],
+  ];
+  const seen=new Set(),errs=[];
+  for(const [label,url,opts] of tries){
+    if(seen.has(url.split("?")[0]))continue;seen.add(url.split("?")[0]);
+    try{
+      const r=await fetch(url,{cache:"no-store",...(opts||{})});
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      const j=await r.json();
+      if(!j||!j.versionCode)throw new Error("respons tidak sah");
+      return j;
+    }catch(e){errs.push(label+": "+String(e&&e.message||e))}
+  }
+  throw new Error(errs.join("; ")||"fetch gagal");
 }
 async function updateCheckFallback(nativeReason){
   setUpdateBtns(true,"Mengecek…");
   setUpdateMsg("🔎 Jalur utama gagal ("+esc(nativeReason||"tidak diketahui")
     +"), mencoba jalur cadangan…");
+  armUpdateWatchdog(80000);
+  await new Promise(r=>setTimeout(r,1200)); /* jaringan sesaat pulih */
   try{
-    const j=await fetchVersionFallback();
+    const j=await fetchVersionInfo();
+    disarmUpdateWatchdog();
     if(+j.versionCode>installedVersion().code){
       /* Serahkan ke native agar unduhan tetap terverifikasi penuh. */
       let prepared=false;
@@ -1411,15 +1460,17 @@ async function updateCheckFallback(nativeReason){
       updateAvailable={versionName:j.versionName,apkUrl:j.apkUrl};
       window.onUpdateCheck("available",j.versionName,j.notes||"");
       updateAvailable.apkUrl=j.apkUrl;
-      if(!prepared&&isApk()){
-        setUpdateMsg("🎉 Update <b>v"+esc(j.versionName)+"</b> tersedia, tapi aplikasi tidak bisa menyiapkan unduhan otomatis. Unduh APK resmi dari <b>multi.senkustudio.my.id</b> lalu pasang di atas aplikasi ini (data tetap tersimpan).");
+      if(!prepared&&inApk()){
+        showManualUpdate(true);
+        setUpdateMsg("🎉 Update <b>v"+esc(j.versionName)+"</b> tersedia, tapi aplikasi tidak bisa menyiapkan unduhan otomatis. Ketuk <b>Unduh APK resmi manual</b> lalu pasang di atas aplikasi ini (data tetap tersimpan).");
       }
     }else window.onUpdateCheck("latest",j.versionName,"");
   }catch(e){
-    setUpdateBtns(false,"Cek Update");
+    disarmUpdateWatchdog();
+    setUpdateBtns(false,"Cek Update");showManualUpdate(true);
     setUpdateMsg("⚠️ Gagal mengecek update ("+esc(nativeReason||"jalur utama gagal")
       +"; cadangan: "+esc(String(e&&e.message||e))
-      +"). Periksa koneksi internet, lalu ketuk Cek Update lagi. Kalau tetap gagal, unduh APK resmi dari <b>multi.senkustudio.my.id</b>.");
+      +"). Periksa koneksi internet, lalu ketuk Cek Update lagi — atau ketuk <b>Unduh APK resmi manual</b>.");
   }
 }
 window.onUpdateCheck=(status,version,notes)=>{
@@ -1428,7 +1479,7 @@ window.onUpdateCheck=(status,version,notes)=>{
     /* Cek sebelumnya masih berjalan: bukan gagal, tetap menunggu. */
     setUpdateBtns(true,"Mengecek…");
     setUpdateMsg("🔎 Mengecek versi terbaru di server resmi…");
-    armUpdateWatchdog(45000);
+    armUpdateWatchdog(80000);
     return;
   }
   disarmUpdateWatchdog();
@@ -1436,6 +1487,7 @@ window.onUpdateCheck=(status,version,notes)=>{
   if(status==="available"){
     const keepUrl=updateAvailable&&updateAvailable.apkUrl;
     updateAvailable={versionName:version,apkUrl:keepUrl};
+    showManualUpdate(false);
     setUpdateBtns(false,"⬇️ Unduh & Install v"+version);
     setUpdateMsg("🎉 Update <b>v"+esc(version)+"</b> tersedia (terpasang v"+esc(cur.name)+")."
       +(notes?"<br>"+esc(notes):"")
@@ -1443,15 +1495,16 @@ window.onUpdateCheck=(status,version,notes)=>{
     if(updateRecheckTried){updateRecheckTried=false;handleUpdateClick()}
   }else if(status==="latest"){
     updateAvailable=null;updateRecheckTried=false;
+    showManualUpdate(false);
     setUpdateBtns(false,"Cek Update");
     setUpdateMsg("✅ Sudah versi terbaru: <b>v"+esc(cur.name)+"</b>. Tidak ada update.");
-  }else if(isApk()&&!updateFallbackTried){
+  }else if(inApk()&&!updateFallbackTried){
     updateFallbackTried=true;
     updateCheckFallback(notes);
   }else{
-    setUpdateBtns(false,"Cek Update");
+    setUpdateBtns(false,"Cek Update");showManualUpdate(true);
     setUpdateMsg("⚠️ Gagal mengecek update"+(notes?" ("+esc(notes)+")":"")
-      +". Periksa koneksi internet, lalu ketuk Cek Update lagi.");
+      +". Periksa koneksi internet, lalu ketuk Cek Update lagi — atau ketuk <b>Unduh APK resmi manual</b>.");
   }
 };
 window.onUpdateProgress=(pct,stage)=>{
@@ -1462,7 +1515,7 @@ window.onUpdateProgress=(pct,stage)=>{
     setUpdateMsg("⬇️ Mengunduh update… <b>"+pct+"%</b> — jangan tutup aplikasi.");
   }else if(stage==="installer"){
     setUpdateBar(100);
-    setUpdateBtns(false,"Cek Update");
+    setUpdateBtns(false,"Cek Update");showManualUpdate(false);
     updateAvailable=null;
     setUpdateMsg("✅ Unduhan terverifikasi. Installer Android terbuka — ketuk <b>Install/Update</b> di sana untuk selesai. Data &amp; sesi slot tetap tersimpan.");
   }else if(stage==="izin"){
@@ -1477,9 +1530,9 @@ window.onUpdateProgress=(pct,stage)=>{
     setUpdateMsg("🔎 Menyiapkan ulang data update…");
     handleUpdateClick();
   }else{
-    setUpdateBar(null);
+    setUpdateBar(null);showManualUpdate(true);
     setUpdateBtns(false,updateAvailable?"⬇️ Unduh & Install v"+updateAvailable.versionName:"Cek Update");
-    setUpdateMsg("⚠️ Update gagal ("+esc(String(stage).replace(/^error:/,""))+"). Coba lagi; kalau tetap gagal, unduh APK resmi dari multi.senkustudio.my.id.");
+    setUpdateMsg("⚠️ Update gagal ("+esc(String(stage).replace(/^error:/,""))+"). Coba lagi, atau ketuk <b>Unduh APK resmi manual</b>.");
   }
 };
 async function handleUpdateClick(){
@@ -1489,23 +1542,23 @@ async function handleUpdateClick(){
       setUpdateMsg("⬇️ Menyiapkan unduhan update v"+esc(updateAvailable.versionName)+"…");
       armUpdateWatchdog(90000);
       try{Android.downloadUpdate()}catch(e){
-        disarmUpdateWatchdog();
+        disarmUpdateWatchdog();showManualUpdate(true);
         setUpdateBtns(false,"⬇️ Unduh & Install v"+updateAvailable.versionName);
-        setUpdateMsg("⚠️ Unduhan update tidak bisa dimulai di aplikasi. Unduh APK resmi dari <b>multi.senkustudio.my.id</b> lalu pasang di atas aplikasi ini.");
+        setUpdateMsg("⚠️ Unduhan update tidak bisa dimulai di aplikasi. Ketuk <b>Unduh APK resmi manual</b> lalu pasang di atas aplikasi ini.");
       }
       return;
     }
     /* web: unduh APK resmi, pasang manual di Android */
     location.href=(updateAvailable.apkUrl&&updateAvailable.apkUrl.startsWith("https://multi.senkustudio.my.id/"))
-      ?updateAvailable.apkUrl:"https://multi.senkustudio.my.id/SenkuMulti.apk";
+      ?updateAvailable.apkUrl:APK_MANUAL_URL;
     setUpdateMsg("⬇️ Mengunduh APK v"+esc(updateAvailable.versionName)+" — buka file-nya di Android untuk install. Di aplikasi APK, proses ini otomatis sampai installer.");
     return;
   }
-  updateFallbackTried=false;
+  updateFallbackTried=false;showManualUpdate(false);
   setUpdateBtns(true,"Mengecek…");
   setUpdateMsg("🔎 Mengecek versi terbaru di server resmi…");
   if(isApk()){
-    armUpdateWatchdog(45000);
+    armUpdateWatchdog(80000);
     try{Android.checkForUpdate()}catch(e){
       disarmUpdateWatchdog();
       updateFallbackTried=true;
@@ -1513,10 +1566,16 @@ async function handleUpdateClick(){
     }
     return;
   }
+  if(inApk()){
+    /* Bridge ada tapi metode update tidak terbaca: jangan jatuh ke
+       fetch file:// yang pasti Failed to fetch — langsung cadangan
+       native/manual dengan alasan jujur. */
+    updateFallbackTried=true;
+    updateCheckFallback("metode update aplikasi tidak terbaca");
+    return;
+  }
   try{
-    const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
-    if(!r.ok)throw new Error("http "+r.status);
-    const j=await r.json();
+    const j=await fetchVersionInfo();
     if(+j.versionCode>installedVersion().code){
       updateAvailable={versionName:j.versionName,apkUrl:j.apkUrl};
       window.onUpdateCheck("available",j.versionName,j.notes||"");
