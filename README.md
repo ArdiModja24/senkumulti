@@ -304,3 +304,19 @@ deploy ketiganya bersama.
   (langsung aplikasi Play Store) lalu https sebagai cadangan, dan
   bila semua gagal alamat resmi ditampilkan untuk disalin manual.
   Di web, popup yang diblokir diganti navigasi langsung.
+
+## v1.6.4 (2026-12-28) — gerbang bug sebelum jual
+- Pro setelah upgrade: lisensi native + verifikasi server memulihkan
+  Pro; pembeli lama tanpa kode native dipulihkan server lalu kode
+  disimpan native. Label plan mengikuti keadaan Pro sungguhan.
+- Gerbang Free diperketat di APK: Pro terikat kode lisensi native
+  (hanya tersimpan setelah server menerima aktivasi), edit data
+  lokal tidak membuka Talk/Bank/Monitor/slot 11–20. Di web Talk
+  tetap dijaga server per lisensi.
+- Instal baru bersih: contoh nama lingkaran di tutorial Talk dan
+  placeholder dihapus, lonceng mati dihapus, label Inggris diganti
+  Indonesia. Default Free, 10 slot, semua Belum login.
+- Tes gerbang headless 8 skenario lulus: instal baru Free, Pro
+  pulih, pembeli lama, Pro palsu ditolak server, Pro palsu offline
+  terkunci, Cek Update + installer, watchdog update, Proton sukses
+  dan gagal jujur. Bukti terakhir tetap tes HP asli bos.

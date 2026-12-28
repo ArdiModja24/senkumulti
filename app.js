@@ -153,11 +153,13 @@ if(!S.cleanV144){
 /* Pulihkan lisensi dari penyimpanan native APK: localStorage WebView
    bisa hilang/berubah saat update, lisensi Pro yang sudah aktif tidak
    boleh ikut hilang. Kode tetap diverifikasi ulang ke server di bawah. */
+let nativeLicenseCode="";
+const hasNativeLicense=()=>!!(window.Android&&Android.getLicenseCode);
 try{
- if(window.Android&&Android.getLicenseCode){
-  const nativeCode=String(Android.getLicenseCode()||"").trim().toUpperCase();
-  if(nativeCode&&!S.licenseCode){
-   S.licenseCode=nativeCode;S.licenseActivated=true;S.plan="pro";
+ if(hasNativeLicense()){
+  nativeLicenseCode=String(Android.getLicenseCode()||"").trim().toUpperCase();
+  if(nativeLicenseCode&&!S.licenseCode){
+   S.licenseCode=nativeLicenseCode;S.licenseActivated=true;S.plan="pro";
    try{save()}catch{}
   }
  }
@@ -170,14 +172,26 @@ if(S.plan!=="free"&&!S.licenseCode){
  S.plan="free";S.sessionToken="";S.licenseActivated=false;try{save()}catch{}
 }
 let licenseVerifying=!!S.licenseCode;
-const isPro=()=>S.plan!=="free"&&!!S.licenseCode&&(!!S.licenseActivated||licenseVerifying);
+/* Gerbang Free di APK terikat lisensi native: kode hanya masuk
+   penyimpanan native setelah server menerima aktivasi, jadi edit
+   localStorage (plan/kode palsu) tidak membuka Pro. Pengecualian
+   hanya selama verifikasi server berjalan (pembeli lama yang kode
+   nativenya belum tersimpan); gagal jaringan sesudah itu = terkunci
+   sampai server bisa dihubungi sekali. Di web tidak ada native,
+   Talk tetap dijaga server per lisensi. */
+const isPro=()=>S.plan!=="free"&&!!S.licenseCode&&
+ (!!S.licenseActivated||licenseVerifying)&&
+ (!hasNativeLicense()||nativeLicenseCode===String(S.licenseCode).toUpperCase()||licenseVerifying);
 function persistLicenseNative(){
  try{
-  if(window.Android&&Android.saveLicenseCode&&S.licenseCode)
+  if(window.Android&&Android.saveLicenseCode&&S.licenseCode){
    Android.saveLicenseCode(S.licenseCode);
+   nativeLicenseCode=String(S.licenseCode).toUpperCase();
+  }
  }catch{}
 }
 function clearLicenseNative(){
+ nativeLicenseCode="";
  try{if(window.Android&&Android.clearLicenseCode)Android.clearLicenseCode()}catch{}
 }
 const slotLimit=()=>isPro()?20:10;
@@ -192,11 +206,11 @@ $$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.cla
 function applyPlan(){
  clampSelected();
  try{if(!isPro()&&bankKey)lockBank()}catch{}
- $("#planLabel").textContent=S.plan==="free"?"FREE · 10 slot + Broadcast":"PRO · semua fitur kebuka";
- $("#planChip").textContent=S.plan==="free"?"Free":"👑 Pro";
- $("#planName").textContent=S.plan==="free"?"Free":"Pro";
+ $("#planLabel").textContent=!isPro()?"FREE · 10 slot + Broadcast":"PRO · semua fitur kebuka";
+ $("#planChip").textContent=!isPro()?"Free":"👑 Pro";
+ $("#planName").textContent=!isPro()?"Free":"Pro";
  $("#slotTitle").textContent=slotLimit()+" Slot Muse — tiap slot sesi Muse terpisah, login dibuka dari sesi Muse slot itu sendiri.";
- $("#premiumTitle").textContent=S.plan==="free"?"Free User":"SenkuMulti Pro";
+ $("#premiumTitle").textContent=!isPro()?"Pengguna Free":"SenkuMulti Pro";
  $("#upgradeBannerHome").hidden=isPro();
  $("#upgradeBannerSettings").hidden=isPro();
  $$(".panel").forEach(p=>{const tab=p.id.replace("tab-","");const locked=!isPro()&&PRO_TABS.includes(tab);
@@ -1141,7 +1155,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.6.3",APP_VERSION_CODE=163;
+const APP_VERSION="1.6.4",APP_VERSION_CODE=164;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

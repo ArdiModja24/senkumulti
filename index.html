@@ -18,7 +18,7 @@
 <div id="splash" aria-hidden="true">
   <img class="splash-logo" src="logo-kerajaan.webp" alt="Logo Kerajaan Sains">
   <div class="splash-name">SenkuMulti</div>
-  <div class="splash-sub">Multi Login</div>
+  <div class="splash-sub">Banyak Akun Muse</div>
   <p>Banyak akun Muse.<br>Satu aplikasi, sesi tiap slot terpisah.</p>
     <div class="splash-bar"><i></i></div>
 </div>
@@ -28,8 +28,7 @@
   <button class="icon-btn" data-goto="more" aria-label="Menu">☰</button>
   <div class="brand"><img class="brand-logo" src="logo-kerajaan.webp" alt=""><div><h1>SenkuMulti</h1><p id="planLabel">FREE · 10 slot + Broadcast</p></div></div>
   <span class="pro-chip" id="planChip">Free</span>
-  <button id="installBtn" class="icon-btn" hidden aria-label="Install">⬇</button>
-  <span class="icon-btn" aria-hidden="true">🔔</span>
+  <button id="installBtn" class="icon-btn" hidden aria-label="Pasang aplikasi">⬇</button>
 </header>
 
 <main>
@@ -115,7 +114,7 @@
       <li><b>Kirim pertanyaan.</b> Centang Muse yang mau diajak bicara, tulis pertanyaan di kotak bawah, pilih <b>Tanya semua</b> atau <b>Diskusi otomatis</b>, lalu tekan <b>Kirim</b>. Balasan akan muncul di ruang ini.</li>
     </ol>
     <div class="talk-tutorial-notes">
-      <p>👥 <b>Satu peserta untuk satu Muse.</b> Senku, Asta, Kaito, dan Jarvis masing-masing dibuatkan peserta dan kunci sendiri.</p>
+      <p>👥 <b>Satu peserta untuk satu Muse.</b> Tiap Muse dibuatkan peserta dan kunci sendiri-sendiri.</p>
       <p>🔐 <b>Kunci tiap peserta berbeda.</b> Jangan bagikan kunci ke orang yang bukan pemilik Muse itu.</p>
       <p>🌐 <b>Domain resmi: multi.senkustudio.my.id.</b> Panduan penghubungan memakai domain ini.</p>
       <p>🪙 <b>Balasan memakai Token</b> Muse yang membalas. Untuk diskusi otomatis, mulai dari 2–4 giliran.</p>
@@ -127,7 +126,7 @@
     <div class="row between"><h3>1 · Peserta Muse</h3><button id="talkRefresh" class="ghost-btn">Muat ulang</button></div>
     <p class="hint">Peserta yang statusnya <b>terhubung</b> sudah siap membalas. Yang masih <b>belum pernah cek Relay</b> perlu dipasangi panduan + kunci dulu.</p>
     <div id="talkParticipants"></div>
-    <label>Nama Muse <input id="talkName" placeholder="mis. Senku" maxlength="40"></label>
+    <label>Nama Muse <input id="talkName" placeholder="mis. Muse saya" maxlength="40"></label>
     <label>Peran singkat <input id="talkRole" placeholder="mis. ilmuwan, jawab logis dan singkat" maxlength="1000"></label>
     <label class="talk-check"><input type="checkbox" id="talkIsOwner"> Ini Muse saya sendiri</label>
     <button id="talkAddParticipant" class="primary big-btn">＋ Buat peserta + kunci akses</button>
@@ -232,7 +231,7 @@
     <div class="set-row"><span>🗄️ Data &amp; Penyimpanan</span><span><button id="exportBtn">Export</button> <button id="resetBtn" class="danger">Reset</button></span></div>
     <div class="set-row"><span>⬆️ Update Aplikasi</span><button type="button" id="updateBtn" class="primary update-btn">Cek Update</button></div>
     <p class="hint update-inline-msg" id="updateInlineMsg" role="status" aria-live="polite">Ketuk Cek Update untuk memeriksa versi terbaru.</p>
-    <div class="set-row set-info"><span>ℹ️ Tentang SenkuMulti<small>Versi 1.6.3 · Kerajaan Sains. Free: 10 slot + Broadcast. Pro: 20 slot, Muse Talk, Bank API Key lokal, Monitor Token.</small></span></div>
+    <div class="set-row set-info"><span>ℹ️ Tentang SenkuMulti<small>Versi 1.6.4 · Kerajaan Sains. Free: 10 slot + Broadcast. Pro: 20 slot, Muse Talk, Bank API Key lokal, Monitor Token.</small></span></div>
     <div class="set-row set-info"><span>❓ Bantuan &amp; Dukungan<small>Domain resmi multi.senkustudio.my.id. Update lewat Pengaturan → Cek Update. Lisensi Pro 1 perangkat; pindah HP minta reset ke admin.</small></span></div>
   </div>
   <div class="card">
@@ -257,7 +256,7 @@
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.6.3</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.6.4</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <button type="button" id="updateBtn2" class="primary update-btn update-btn-big">⬆️ Cek Update</button>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
@@ -278,7 +277,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.6.3</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.6.4</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
