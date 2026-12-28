@@ -436,3 +436,12 @@ deploy ketiganya bersama.
 - Validator JS + allowlist native `openExternal` hanya menerima
   https://lynk.id/<path> atau https://www.lynk.id/<path> untuk
   pembelian; setelah link resmi ada, isi konstanta itu lalu rilis.
+
+## v1.6.11 (2026-12-28) — Klaim lisensi lupa kode
+- Kartu Lisensi poin ketiga: lupa kode lisensi klaim ulang ke
+  senku@senkustudio.my.id wajib sertakan bukti pembayaran; tanpa
+  bukti, klaim hangus dan tidak dapat diproses.
+- Kotak peringatan merah "Simpan bukti pembayaranmu!" + tombol
+  Klaim Lisensi via Email (template siap isi) + Salin Email.
+- Allowlist native openExternal menerima mailto persis ke
+  senku@senkustudio.my.id saja.

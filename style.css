@@ -49,6 +49,14 @@ button.danger{background:transparent;color:var(--danger);border-color:var(--dang
 .buy-pro-btn span{display:block;font-size:13px;margin-top:2px;white-space:nowrap}
 .buy-pro-btn:active,.upgrade:active{transform:translateY(1px)}
 .buy-pro-msg{flex:1 1 100%;margin:0}
+.license-claim{margin-top:14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(255,92,92,.14),rgba(255,194,28,.10));border:1px solid color-mix(in srgb,#ff5c5c 55%,var(--line));box-shadow:0 12px 30px rgba(0,0,0,.16)}
+.license-claim-head{display:flex;align-items:center;gap:8px;font-size:16px}
+.license-claim p{margin:8px 0 0;line-height:1.55;color:var(--muted)}
+.license-claim p b{color:var(--text)}
+.license-claim-warn{padding:10px 12px;border-radius:12px;background:rgba(255,92,92,.12);border:1px dashed color-mix(in srgb,#ff5c5c 60%,var(--line))}
+.license-claim-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.license-claim-actions button{flex:1 1 170px;min-height:50px;border-radius:14px;font-weight:800}
+.license-claim-msg{margin-top:10px!important}
 @media(max-width:380px){.buy-pro-btn{flex-basis:100%}.premium,.pro-banner{gap:9px;padding:14px}.upgrade{padding:10px 14px}}
 /* account list */
 .account-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}

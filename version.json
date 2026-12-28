@@ -1,9 +1,9 @@
 {
  "apkUrl": "https://multi.senkustudio.my.id/SenkuMulti.apk",
  "app": "SenkuMulti",
- "notes": "Tombol Beli Pro Rp49.000 sekali bayar selamanya kini tampil rapi di Beranda, Pengaturan, dan kartu Lisensi. Link pembayaran Lynk resmi menyusul; tombol belum mengarah ke toko mana pun sebelum link resmi diterbitkan.",
- "sha256": "b8fc879e1c3d76b571a424aae7742afef2ee9a69bb3d72609e2aa61b8ef7931b",
- "size": 1057886,
- "versionCode": 170,
- "versionName": "1.6.10"
+ "notes": "Lupa kode lisensi? Kartu Lisensi kini menjelaskan klaim ulang ke senku@senkustudio.my.id wajib dengan bukti pembayaran — tanpa bukti, klaim hangus. Ada tombol Klaim Lisensi via Email dengan template siap isi dan tombol Salin Email.",
+ "sha256": "9cc414d7fd9420047ffa6980ff1c3455a95a21f365892c2a63a9bbd6b561e376",
+ "size": 1061982,
+ "versionCode": 171,
+ "versionName": "1.6.11"
 }

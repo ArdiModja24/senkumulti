@@ -1108,6 +1108,30 @@ function openProPurchase(){
  const box=$("#buyProBox");if(box)box.scrollIntoView({behavior:"smooth",block:"center"});
 }
 $("#buyProBtn").onclick=openProPurchase;
+/* ===== Klaim lisensi lupa kode (v1.6.11) =====
+   Email klaim resmi + template siap isi. Bukti pembayaran WAJIB:
+   tanpa bukti, klaim hangus — ditegaskan di UI dan di template. */
+const CLAIM_LICENSE_EMAIL="senku@senkustudio.my.id";
+function claimLicenseMailto(){
+ const subject="Klaim Ulang Kode Lisensi SenkuMulti Pro";
+ const body=["Halo Admin SenkuMulti,","","Saya lupa kode lisensi Pro saya dan ingin klaim ulang.","","Nama pembeli: ","Email saat membeli: ","Tanggal pembayaran: ","Metode pembayaran: ","","Saya lampirkan bukti pembayaran (screenshot/struk Lynk) pada email ini.","Saya paham klaim tanpa bukti pembayaran hangus dan tidak dapat diproses.","","Terima kasih."].join("\n");
+ return "mailto:"+CLAIM_LICENSE_EMAIL+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+}
+function setClaimMsg(t){const el=$("#claimLicenseMsg");if(el)el.textContent=t}
+$("#claimLicenseBtn").onclick=()=>{
+ const url=claimLicenseMailto();
+ setClaimMsg("Membuka aplikasi email… lampirkan bukti pembayaranmu sebelum mengirim. Tanpa bukti, klaim hangus.");
+ let opened=false;
+ try{if(window.Android&&Android.openExternal)opened=Android.openExternal(url)!==false}catch{opened=false}
+ if(opened)return;
+ try{location.assign(url);return}catch{}
+ setClaimMsg("❌ Gagal membuka aplikasi email otomatis. Kirim manual ke "+CLAIM_LICENSE_EMAIL+" dan lampirkan bukti pembayaran — tanpa bukti, klaim hangus.");
+};
+$("#copyClaimEmailBtn").onclick=async()=>{
+ try{await navigator.clipboard.writeText(CLAIM_LICENSE_EMAIL);
+  setClaimMsg("✅ Email klaim tersalin: "+CLAIM_LICENSE_EMAIL+". Sertakan bukti pembayaran — tanpa bukti, klaim hangus.");}
+ catch{setClaimMsg("Salin manual email klaim ini: "+CLAIM_LICENSE_EMAIL+" — sertakan bukti pembayaran, tanpa bukti klaim hangus.")}
+};
 $("#upgradeBtn").onclick=openProPurchase;
 /* ===== v1.6.5 Export / Import Cadangan =====
    Export lama memakai unduhan blob yang tidak jalan di WebView APK
@@ -1362,7 +1386,7 @@ $("#avatarInput").onchange=e=>{
  img.src=url;
 };
 
-/* ===== Update Aplikasi dari dalam aplikasi (v1.6.10) =====
+/* ===== Update Aplikasi dari dalam aplikasi (v1.6.11) =====
    Akar "Failed to fetch" di HP bos (v1.6.6): dashboard APK dimuat
    dari file:// dan WebView melarang fetch cross-origin dari origin
    file (allowUniversalAccessFromFileURLs=false), jadi jalur
@@ -1373,7 +1397,7 @@ $("#avatarInput").onchange=e=>{
    version.json dua host resmi); fetch JS hanya untuk web, dan web
    mencoba beberapa alamat resmi. Bila semua gagal, tombol Unduh
    APK resmi manual muncul supaya pengguna tidak mentok. */
-const APP_VERSION="1.6.10",APP_VERSION_CODE=170;
+const APP_VERSION="1.6.11",APP_VERSION_CODE=171;
 const APK_MANUAL_URL="https://multi.senkustudio.my.id/SenkuMulti.apk";
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 let updateFallbackTried=false,updateRecheckTried=false;
