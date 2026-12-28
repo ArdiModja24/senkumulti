@@ -41,6 +41,15 @@ button.danger{background:transparent;color:var(--danger);border-color:var(--dang
 .premium div,.pro-banner div{flex:1}.premium small,.pro-banner small{display:block;color:var(--muted)}
 .crown,.rocket{font-size:32px}
 .upgrade{background:linear-gradient(180deg,#ffd94d,var(--gold));color:#3a2a00;border:0;border-radius:999px;padding:10px 20px;font-weight:800}
+.upgrade span{font-size:12px;font-weight:900;white-space:nowrap}
+.buy-pro{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(255,194,28,.18),rgba(6,182,212,.10));border:1px solid color-mix(in srgb,var(--gold) 65%,var(--line));box-shadow:0 12px 30px rgba(0,0,0,.16)}
+.buy-pro[hidden]{display:none!important}
+.buy-pro-copy{flex:1 1 210px;min-width:0}.buy-pro-copy b{font-size:17px}.buy-pro-copy small{display:block;color:var(--muted);line-height:1.5;margin-top:3px}.buy-pro-copy small b{color:var(--text);font-size:14px}
+.buy-pro-btn{flex:0 1 150px;min-height:56px;border:0;border-radius:16px;padding:10px 16px;background:linear-gradient(180deg,#ffe066,var(--gold));color:#3a2a00;font-weight:900;font-size:16px;line-height:1.15;box-shadow:0 10px 24px rgba(255,194,28,.28)}
+.buy-pro-btn span{display:block;font-size:13px;margin-top:2px;white-space:nowrap}
+.buy-pro-btn:active,.upgrade:active{transform:translateY(1px)}
+.buy-pro-msg{flex:1 1 100%;margin:0}
+@media(max-width:380px){.buy-pro-btn{flex-basis:100%}.premium,.pro-banner{gap:9px;padding:14px}.upgrade{padding:10px 14px}}
 /* account list */
 .account-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .slot{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:linear-gradient(180deg,var(--card2),var(--card));

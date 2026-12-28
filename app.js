@@ -229,6 +229,7 @@ function applyPlan(){
  $("#premiumTitle").textContent=!isPro()?"Pengguna Free":"SenkuMulti Pro";
  $("#upgradeBannerHome").hidden=isPro();
  $("#upgradeBannerSettings").hidden=isPro();
+ const buyBox=$("#buyProBox");if(buyBox)buyBox.hidden=isPro();
  $$(".panel").forEach(p=>{const tab=p.id.replace("tab-","");const locked=!isPro()&&PRO_TABS.includes(tab);
    p.classList.toggle("locked-panel",locked);
    let note=p.querySelector(".lock-note");
@@ -1080,7 +1081,34 @@ if(S.licenseCode){
     applyPlan();
   }}).catch(()=>{licenseVerifying=false;applyPlan()});
 }
-$("#upgradeBtn").onclick=()=>{$("#licenseCode").focus()};
+/* Tombol Beli Pro Rp49.000 (sekali bayar, selamanya, 1 perangkat).
+   PLACEHOLDER AMAN: URL sengaja kosong sampai halaman Lynk resmi
+   SenkuMulti diterbitkan — jangan isi tebakan nama toko/produk,
+   bisa mengarah ke toko orang lain. Setelah link resmi ada, isi
+   konstanta ini saja; handler + allowlist native sudah siap. */
+const PRO_PURCHASE_URL="";
+function validProPurchaseUrl(u){try{const x=new URL(String(u||"").trim());
+ return x.protocol==="https:"&&["lynk.id","www.lynk.id"].includes(x.hostname)
+  &&x.pathname.length>1&&!x.username&&!x.password&&!x.port?x.href:""}catch{return""}}
+function openProPurchase(){
+ const msg=$("#buyProMsg"),setMsg=t=>{if(msg)msg.textContent=t};
+ const url=validProPurchaseUrl(PRO_PURCHASE_URL);
+ if(!url){
+  setMsg("🛒 Pembayaran Pro via Lynk segera dibuka — Rp49.000 sekali bayar, selamanya, 1 perangkat. Tombol ini akan langsung menuju halaman pembayaran resmi SenkuMulti setelah link-nya diterbitkan.");
+  const box=$("#buyProBox");if(box)box.scrollIntoView({behavior:"smooth",block:"center"});
+  return;
+ }
+ setMsg("Membuka halaman pembayaran resmi SenkuMulti di Lynk…");
+ let opened=false;
+ try{if(window.Android&&Android.openExternal)opened=Android.openExternal(url)!==false}catch{opened=false}
+ if(opened)return;
+ try{const w=window.open(url,"_blank","noopener");if(w)return}catch{}
+ if(!(window.Android&&Android.openExternal)){location.assign(url);return}
+ setMsg("❌ Gagal membuka Lynk otomatis. Salin alamat resmi ini ke browser: "+url);
+ const box=$("#buyProBox");if(box)box.scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("#buyProBtn").onclick=openProPurchase;
+$("#upgradeBtn").onclick=openProPurchase;
 /* ===== v1.6.5 Export / Import Cadangan =====
    Export lama memakai unduhan blob yang tidak jalan di WebView APK
    dan Import belum ada. Sekarang: APK menyimpan ke folder Download
@@ -1334,7 +1362,7 @@ $("#avatarInput").onchange=e=>{
  img.src=url;
 };
 
-/* ===== Update Aplikasi dari dalam aplikasi (v1.6.9) =====
+/* ===== Update Aplikasi dari dalam aplikasi (v1.6.10) =====
    Akar "Failed to fetch" di HP bos (v1.6.6): dashboard APK dimuat
    dari file:// dan WebView melarang fetch cross-origin dari origin
    file (allowUniversalAccessFromFileURLs=false), jadi jalur
@@ -1345,7 +1373,7 @@ $("#avatarInput").onchange=e=>{
    version.json dua host resmi); fetch JS hanya untuk web, dan web
    mencoba beberapa alamat resmi. Bila semua gagal, tombol Unduh
    APK resmi manual muncul supaya pengguna tidak mentok. */
-const APP_VERSION="1.6.9",APP_VERSION_CODE=169;
+const APP_VERSION="1.6.10",APP_VERSION_CODE=170;
 const APK_MANUAL_URL="https://multi.senkustudio.my.id/SenkuMulti.apk";
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 let updateFallbackTried=false,updateRecheckTried=false;

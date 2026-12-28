@@ -1,9 +1,9 @@
 {
  "apkUrl": "https://multi.senkustudio.my.id/SenkuMulti.apk",
  "app": "SenkuMulti",
- "notes": "Perbaikan besar bridge aplikasi: anotasi @JavascriptInterface yang terbuang saat obfuscate kini dipertahankan, jadi Cek Update, Export Cadangan, tombol manual, dan fitur native lain benar-benar terbaca lagi di HP.",
- "sha256": "a15087d6b379b3db8ec0e4d3a6c4fd429234bc3e47565599f0732e0b4e0f5b0f",
+ "notes": "Tombol Beli Pro Rp49.000 sekali bayar selamanya kini tampil rapi di Beranda, Pengaturan, dan kartu Lisensi. Link pembayaran Lynk resmi menyusul; tombol belum mengarah ke toko mana pun sebelum link resmi diterbitkan.",
+ "sha256": "b8fc879e1c3d76b571a424aae7742afef2ee9a69bb3d72609e2aa61b8ef7931b",
  "size": 1057886,
- "versionCode": 169,
- "versionName": "1.6.9"
+ "versionCode": 170,
+ "versionName": "1.6.10"
 }

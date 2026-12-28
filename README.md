@@ -422,3 +422,17 @@ deploy ketiganya bersama.
   https://multi.senkustudio.my.id/SenkuMulti.apk dari browser HP
   dan pasang di atas aplikasi lama (jangan uninstall). Sesudah
   v1.6.9, Cek Update harus membalas "Sudah versi terbaru v1.6.9".
+
+## v1.6.10 (2026-12-28) — Tombol Beli Pro Rp49.000
+- Keputusan bos: Pro Rp49.000, sekali bayar, selamanya, lisensi
+  1 perangkat dan dikirim manual setelah pembayaran terverifikasi.
+- Tombol "Beli Pro" tampil di banner Beranda dan Pengaturan;
+  kartu Lisensi punya kotak beli emas yang jelas berisi harga +
+  ketentuan singkat, dan kotak itu sembunyi saat Pro sudah aktif.
+- `PRO_PURCHASE_URL` di app.js sengaja placeholder kosong sampai
+  halaman Lynk resmi SenkuMulti diterbitkan. Klik saat placeholder
+  menampilkan status jujur "segera dibuka" dan TIDAK mengarah ke
+  tebakan nama toko/produk Lynk (bisa toko orang lain).
+- Validator JS + allowlist native `openExternal` hanya menerima
+  https://lynk.id/<path> atau https://www.lynk.id/<path> untuk
+  pembelian; setelah link resmi ada, isi konstanta itu lalu rilis.
