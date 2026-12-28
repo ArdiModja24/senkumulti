@@ -1,5 +1,37 @@
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* Rekomendasi Proton VPN: handler didaftarkan paling awal + delegasi
+   dokumen supaya tombol tidak pernah mati diam-diam. Setiap klik wajib
+   memberi status terlihat tepat di bawah tombol; kegagalan membuka
+   tautan ditampilkan jujur beserta alamat resminya untuk disalin. */
+document.addEventListener("click",e=>{
+ const b=e.target&&e.target.closest?e.target.closest("[data-vpn-url]"):null;
+ if(!b)return;
+ const url=b.dataset.vpnUrl;
+ const msg=$("#vpnMsg");
+ const setMsg=t=>{if(msg)msg.textContent=t};
+ const isPlay=url.includes("play.google.com");
+ setMsg(isPlay?"Membuka Play Store…":"Membuka situs resmi Proton VPN…");
+ let opened=false;
+ try{
+  if(window.Android&&Android.openExternal){
+   /* Native baru membalas true/false; native lama membalas undefined
+      (dianggap terkirim, status di atas tetap jadi umpan balik). */
+   opened=Android.openExternal(url)!==false;
+  }
+ }catch{opened=false}
+ if(opened)return;
+ try{
+  const w=window.open(url,"_blank","noopener");
+  if(w)return;
+ }catch{}
+ /* Popup diblokir (web/PWA/browser dalam aplikasi): navigasi langsung
+    di tab ini, jangan diam saja. Di APK dashboard terkunci aset lokal
+    sehingga navigasi ini ditolak WebView — status jujur di bawah yang
+    jadi jalan keluarnya. */
+ if(!(window.Android&&Android.openExternal)){location.assign(url);return}
+ setMsg("❌ Gagal membuka tautan otomatis. Salin alamat resmi ini ke browser: "+url);
+});
 const KEY="senkumulti_v1";
 const PRO_TABS=["talk","bank","mana"];
 /* URL slot hanya boleh sesi Muse resmi (https muse.ai/auth.muse.ai).
@@ -613,12 +645,7 @@ $("#broadcastCopy").onclick=async()=>{
   $("#broadcastMsg").textContent="✅ Teks broadcast tersalin."}
  catch{$("#broadcastMsg").textContent="❌ Gagal menyalin teks."}
 };
-/* Rekomendasi Proton VPN: tautan resmi saja. */
-$$("[data-vpn-url]").forEach(b=>b.onclick=()=>{
- const url=b.dataset.vpnUrl;
- if(window.Android&&Android.openExternal)Android.openExternal(url);
- else window.open(url,"_blank","noopener");
-});
+/* Rekomendasi Proton VPN: handler delegasi di awal file (lihat atas). */
 
 /* Bank API Key: AES-GCM, password -> PBKDF2.
    Password diverifikasi sungguhan sebelum bank dibuka. Bank lama yang
@@ -1114,7 +1141,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.6.2",APP_VERSION_CODE=162;
+const APP_VERSION="1.6.3",APP_VERSION_CODE=163;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

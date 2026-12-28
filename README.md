@@ -293,3 +293,14 @@ deploy ketiganya bersama.
   native tidak membalas, native selalu membalas (termasuk saat sibuk),
   cek versi memakai cache-buster, URL APK alias resmi lama diterima lagi
   untuk transisi updater lama. SHA-256/ukuran/tanda tangan tetap wajib.
+
+## v1.6.3 (2026-12-28) — tombol Unduh Proton VPN tidak bereaksi
+- Penyebab: klik tidak memberi umpan balik apa pun dan kegagalan
+  membuka tautan di native ditelan diam-diam (exception diabaikan,
+  tanpa hasil balik ke JS), jadi tombol terasa mati.
+- Perbaikan: status hasil tampil tepat di bawah tombol setiap klik;
+  handler delegasi didaftarkan paling awal; native membalas
+  sukses/gagal sungguhan, tautan Play Store dicoba lewat market://
+  (langsung aplikasi Play Store) lalu https sebagai cadangan, dan
+  bila semua gagal alamat resmi ditampilkan untuk disalin manual.
+  Di web, popup yang diblokir diganti navigasi langsung.
