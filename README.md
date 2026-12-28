@@ -278,3 +278,8 @@ deploy ketiganya bersama.
   SHA-256+ukuran dan verifikasi paket/versi/penandatangan sebelum
   installer, hapus slot/reset membersihkan sesi slot itu, tanpa
   izin ACCESS_NETWORK_STATE, data tidak ikut backup/transfer.
+
+## v1.6.1 (2026-12-28) — darurat Pro hilang setelah update
+- Penyebab: jalur anti-Pro-palsu/cek tanda tangan v1.5.9 bisa menurunkan plan lokal, lalu verifikasi server yang sukses tidak menaikkan plan lagi.
+- Perbaikan: verifikasi server sukses wajib memulihkan Pro; kegagalan sementara/cek lokal tidak menghapus lisensi; kode lisensi disimpan juga di penyimpanan privat native APK agar tidak hilang bila localStorage WebView berubah saat update; cek sertifikat menerima sertifikat resmi di penandatangan isi maupun riwayat.
+- Ikatan perangkat lisensi pemilik dilepas admin agar aktivasi ulang di HP pemilik pasti diterima.
