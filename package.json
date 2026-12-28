@@ -5,6 +5,7 @@
   "description": "SenkuMulti - multi slot Muse app",
   "scripts": {
     "start": "python3 -m http.server 4173",
-    "check": "node --check app.js && node --check sw.js && node --check api/health.js && node --check api/license.js && node --check api/license-admin.js && node --check api/_lib.js && node --check api/talk.js && node --check api/version.js && node --check android/assets/broadcast-send.js"
+    "check": "node --check app.js && node --check sw.js && node --check api/health.js && node --check api/license.js && node --check api/license-admin.js && node --check api/_lib.js && node --check api/_orders.js && node --check api/webhook-lynk.js && node --check api/talk.js && node --check api/version.js && node --check tests/webhook-lynk.test.js && node --check android/assets/broadcast-send.js",
+    "test": "node --test tests/webhook-lynk.test.js"
   }
 }

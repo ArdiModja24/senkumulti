@@ -460,3 +460,24 @@ deploy ketiganya bersama.
   bukti pembayaran; tanpa bukti, klaim hangus.
 - Validator JS + allowlist native `openExternal` tetap hanya
   menerima https://lynk.id/<path> atau https://www.lynk.id/<path>.
+
+## Otomatisasi lisensi Lynk (lokal, belum live)
+- Endpoint baru `api/webhook-lynk.js` + `api/_orders.js`: verifikasi
+  signature Lynk v1, order idempoten per `refId`, satu lisensi per order,
+  kode hanya hash di `licenses` + ciphertext AES-256-GCM di
+  `license_orders` untuk retry/resend kode yang sama.
+- Email kode via Resend API dari `SenkuMulti <senku@senkustudio.my.id>`,
+  Reply-To `senku@senkustudio.my.id`. Env wajib:
+  `LYNK_WEBHOOK_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`,
+  `EMAIL_REPLY_TO`. `LICENSE_CODE_ENCRYPTION_KEY` opsional; bila kosong
+  kunci ciphertext diturunkan dari Merchant Key di env, jadi Merchant Key
+  jangan diganti tanpa migrasi agar resend kode lama tetap bisa dibuka.
+  Nilai secret tidak boleh masuk repo/chat.
+- Lynk hanya punya satu webhook global yang tetap masuk TryoutSenku;
+  handler Tryout meneruskan event SenkuMulti valid ke endpoint ini.
+  Paket Lengkap tetap diproses lokal Tryout.
+- Admin `list-orders`, `retry-order`, `resend-order` di
+  `api/license-admin.js`; respons tidak pernah memuat kode utuh.
+- Tes lokal: `npm run check && npm test` (13 tes webhook SenkuMulti).
+  Belum deploy; copy publik tetap manual sampai uji beli live lulus.
+  Catatan aktivasi: `~/workspace/senkumulti-pembayaran/OTOMATISASI-LISENSI-LYNK.md`.
