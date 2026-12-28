@@ -51,8 +51,17 @@ function defaults(){return{
  broadcast:[],
  bank:{salt:null,items:[]}
 }}
-let S; try{S=JSON.parse(localStorage.getItem(KEY))||defaults()}catch{S=defaults()}
-if(!S.slots||S.slots.length!==20)S=defaults();
+let S=null,restoredNativeState=false;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+/* v1.6.5: localStorage WebView hilang/berubah saat update tidak boleh
+   menghapus slot+lisensi. Cermin data native privat (filesDir APK)
+   dipakai memulihkan keadaan terakhir yang tersimpan. */
+if(!S||!Array.isArray(S.slots)||S.slots.length!==20){
+ try{const b=window.Android&&Android.getStateBackup?Android.getStateBackup():"";
+  if(b){const parsed=JSON.parse(b);
+   if(parsed&&Array.isArray(parsed.slots)&&parsed.slots.length===20){S=parsed;restoredNativeState=true}}}catch{}
+}
+if(!S||!Array.isArray(S.slots)||S.slots.length!==20)S=defaults();
 delete S.stock; delete S.approve;
 
 /* v1.3.4: bersihkan data contoh lama (akun bawaan + pesan Talk bawaan)
@@ -86,7 +95,14 @@ S.slots.forEach((sl,i)=>{if(typeof sl.avatar!=="string")sl.avatar="";
 S.slots.forEach(sl=>{if(sl.url&&!validSlotUrl(sl.url))sl.url=""});
 let migrated135=false;
 S.slots.forEach(sl=>{if(sl.url&&sl.status==="Belum login"){sl.status="Aktif";migrated135=true}});
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+let mirrorTimer=0,resettingData=false;
+function mirrorStateNative(){if(resettingData)return;
+ try{if(window.Android&&Android.saveStateBackup)Android.saveStateBackup(JSON.stringify(S))}catch{}}
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(S));
+ clearTimeout(mirrorTimer);mirrorTimer=setTimeout(mirrorStateNative,700)};
+addEventListener("pagehide",()=>{clearTimeout(mirrorTimer);mirrorStateNative()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(mirrorTimer);mirrorStateNative()}});
+if(restoredNativeState)try{save()}catch{}
 if(migrated135)save();
 /* v1.4.0: avatar otomatis dari deteksi lama bisa berupa logo/ikon
    generik (bukan avatar Muse asli). Bersihkan sekali supaya slot
@@ -996,12 +1012,15 @@ function deviceId(){
    try{localStorage.setItem("senkumulti_device_id",id)}catch{}}
  return "web-"+id;
 }
+function legacyDeviceId(){try{const id=localStorage.getItem("senkumulti_device_id");
+ return id?"web-"+id:""}catch{return""}}
 const licenseWaiters={};let licenseSeq=0;
 window.onLicenseResult=(id,status,body)=>{const w=licenseWaiters[id];if(!w)return;delete licenseWaiters[id];
  let data=null;try{data=JSON.parse(body)}catch{}
  if(status>0)w.resolve({status,data});else w.reject(new Error(data&&data.error||"jaringan"))};
 async function checkLicense(code){
  const dev=deviceId();
+ const legacy=legacyDeviceId()!==dev?legacyDeviceId():"";
  /* Di APK pakai jalur native Android (HttpURLConnection): dashboard
     dimuat dari file:// sehingga fetch WebView cross-origin dan rawan
     terhalang CORS/preflight. Native tidak kena CORS. */
@@ -1009,7 +1028,7 @@ async function checkLicense(code){
    return new Promise((resolve,reject)=>{
      const id=++licenseSeq;licenseWaiters[id]={resolve,reject};
      setTimeout(()=>{if(licenseWaiters[id]){delete licenseWaiters[id];reject(new Error("timeout"))}},30000);
-     try{Android.checkLicense(code,dev,id)}catch(e){delete licenseWaiters[id];reject(e)}
+     try{Android.checkLicense(code,dev,legacy,id)}catch(e){delete licenseWaiters[id];reject(e)}
    });
  }
  const bases=location.hostname?[""]:["https://multi.senkustudio.my.id"];
@@ -1017,7 +1036,7 @@ async function checkLicense(code){
  for(const base of bases){
   try{
    const r=await fetch(base+"/api/license",{method:"POST",headers:{"content-type":"application/json"},
-    body:JSON.stringify({code,deviceId:dev})});
+    body:JSON.stringify({code,deviceId:dev,legacyDeviceId:legacy})});
    const data=await r.json().catch(()=>null);
    if(r.status!==404||base===bases[bases.length-1])return{status:r.status,data};
   }catch(e){lastErr=e}
@@ -1050,19 +1069,174 @@ if(S.licenseCode){
   }
   if((status===401||status===403||status===409)&&
      !(data&&data.code==="official_mismatch")){
+    /* v1.6.5: kode TIDAK dihapus. Setelah admin reset/perpanjang,
+       buka aplikasi lagi dan Pro aktif sendiri tanpa ketik ulang. */
     S.plan="free";S.licenseActivated=false;S.sessionToken="";
-    clearLicenseNative();save();applyPlan();
-    $("#licenseMsg").textContent="⚠️ "+((data&&data.error)||"Lisensi tidak lagi aktif di perangkat ini.");
+    save();applyPlan();
+    $("#licenseMsg").textContent="⚠️ "+((data&&data.error)||"Lisensi tidak lagi aktif di perangkat ini.")
+     +" Kode tetap tersimpan aman di aplikasi ini; setelah admin reset/perpanjang, tutup-buka aplikasi dan Pro aktif lagi otomatis.";
   }else{
     /* Gagal sementara/cek tanda tangan lokal: jangan hapus lisensi. */
     applyPlan();
   }}).catch(()=>{licenseVerifying=false;applyPlan()});
 }
 $("#upgradeBtn").onclick=()=>{$("#licenseCode").focus()};
-$("#exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,sessionToken:"",licenseCode:""},null,2)],{type:"application/json"}));a.download="senkumulti-export.json";a.click()};
-$("#resetBtn").onclick=()=>{if(confirm("Reset semua data lokal SenkuMulti? Sesi login semua slot di aplikasi ikut dibersihkan.")){
- try{if(window.Android&&Android.clearSlot)for(let n=1;n<=20;n++)Android.clearSlot(n)}catch{} clearLicenseNative();
- localStorage.removeItem(KEY);setTimeout(()=>location.reload(),600)}};
+/* ===== v1.6.5 Export / Import Cadangan =====
+   Export lama memakai unduhan blob yang tidak jalan di WebView APK
+   dan Import belum ada. Sekarang: APK menyimpan ke folder Download
+   (atau berbagi file), web mengunduh file. Import membaca file yang
+   sama (format baru + file export lama) dengan sanitasi penuh.
+   Jujur: sesi login Muse tiap slot (cookie) TIDAK ikut cadangan;
+   yang pulih nama/avatar/URL/status slot, Bank terenkripsi, tema,
+   riwayat lokal, dan kode lisensi (diverifikasi ulang ke server). */
+function setDataMsg(t){const el=$("#dataMsg");if(el)el.textContent=t}
+function backupPayload(){
+ return {app:"SenkuMulti",kind:"backup",version:1,
+  exportedAt:new Date().toISOString(),appVersion:APP_VERSION,
+  data:{...S,sessionToken:""}};
+}
+function doExport(){
+ const content=JSON.stringify(backupPayload(),null,2);
+ try{
+  if(window.Android&&Android.exportBackup){
+   const msg=String(Android.exportBackup(content)||"");
+   if(msg){setDataMsg(msg);return true}
+  }
+ }catch{}
+ try{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([content],{type:"application/json"}));
+  a.download="senkumulti-cadangan.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  setDataMsg("✅ Cadangan diexport: senkumulti-cadangan.json. Simpan privat — file ini berisi kode lisensi Pro.");
+  return true;
+ }catch{setDataMsg("❌ Export gagal. Coba lagi, atau salin lewat browser di multi.senkustudio.my.id.");return false}
+}
+$("#exportBtn").onclick=()=>{
+ if(!confirm("Export cadangan SenkuMulti?\n\nFile berisi slot, avatar, Bank API Key terenkripsi, dan KODE LISENSI Pro. Simpan privat, jangan dibagikan ke siapa pun.\n\nSesi login Muse tiap slot tidak ikut — setelah import tetap login ulang tiap slot."))return;
+ doExport();
+};
+function sanitizeBackup(raw){
+ const src=raw&&raw.app==="SenkuMulti"&&raw.data&&typeof raw.data==="object"?raw.data:raw;
+ if(!src||typeof src!=="object"||!Array.isArray(src.slots))return null;
+ const out=defaults();
+ out.cleanV140=true;out.cleanV141=true;out.cleanV142=true;out.cleanV143=true;out.cleanV144=true;
+ out.theme=["mint","violet","amber","light"].includes(src.theme)?src.theme:"mint";
+ out.selected=Math.max(0,Math.min(19,Math.trunc(Number(src.selected))||0));
+ out.slots=Array.from({length:20},(_,i)=>{
+  const sl=src.slots[i]&&typeof src.slots[i]==="object"?src.slots[i]:{};
+  const e=emptySlot(i);
+  e.name=String(sl.name||e.name).slice(0,60)||e.name;
+  e.url=validSlotUrl(sl.url)||"";
+  e.status=["Belum login","Aktif","Login","Limit","Istirahat"].includes(sl.status)?sl.status:"Belum login";
+  e.note=String(sl.note||"").slice(0,500);
+  e.mana=clampPct(sl.mana);e.bonus=clampPct(sl.bonus);
+  e.usageKnown=!!sl.usageKnown;e.bonusKnown=!!sl.bonusKnown;
+  e.bonusLabel=String(sl.bonusLabel||"").slice(0,80);
+  e.weeklyUsed=sl.weeklyUsed==null?null:clampPct(sl.weeklyUsed);
+  e.usageResetAt=Number(sl.usageResetAt)>0?Number(sl.usageResetAt):0;
+  e.usageResetLabel=String(sl.usageResetLabel||"").slice(0,80);
+  e.usageUpdatedAt=Number(sl.usageUpdatedAt)>0?Number(sl.usageUpdatedAt):0;
+  e.usageSource=String(sl.usageSource||"").slice(0,40);
+  e.avatar=typeof sl.avatar==="string"&&sl.avatar.length<=450000
+   &&(sl.avatar.startsWith("data:image/")||sl.avatar.startsWith("https://"))?sl.avatar:"";
+  e.nameSource=["manual","auto"].includes(sl.nameSource)?sl.nameSource:"";
+  e.avatarSource=["manual","auto"].includes(sl.avatarSource)?sl.avatarSource:"";
+  e.detectedName=String(sl.detectedName||"").slice(0,40);
+  e.avatarDetectVersion=Math.max(0,Math.trunc(Number(sl.avatarDetectVersion))||0);
+  if(sl.lastOpenedAt)e.lastOpenedAt=Number(sl.lastOpenedAt)||0;
+  return e;
+ });
+ const bank=src.bank&&typeof src.bank==="object"?src.bank:{};
+ const cleanItem=x=>x&&typeof x==="object"&&typeof x.iv==="string"&&typeof x.ct==="string"
+  &&x.iv.length<=200&&x.ct.length<=20000?{iv:x.iv,ct:x.ct}:null;
+ out.bank={salt:typeof bank.salt==="string"&&bank.salt.length<=200?bank.salt:null,
+  items:Array.isArray(bank.items)?bank.items.slice(0,100).map(it=>{
+   const c=cleanItem(it);return c?{...c,name:String(it.name||"API key").slice(0,80)}:null}).filter(Boolean):[],
+  check:cleanItem(bank.check)};
+ out.broadcast=Array.isArray(src.broadcast)?src.broadcast.slice(-50).map(b=>({
+  text:String(b&&b.text||"").slice(0,4000),at:Number(b&&b.at)||0})).filter(b=>b.text):[];
+ out.talk=Array.isArray(src.talk)?src.talk.slice(-200).map(m=>({
+  from:String(m&&m.from||"").slice(0,60),text:String(m&&m.text||"").slice(0,4000),
+  at:Number(m&&m.at)||0,senderType:m&&m.senderType==="user"?"user":"muse"})).filter(m=>m.text):[];
+ out.talkSelected=Array.isArray(src.talkSelected)
+  ?src.talkSelected.filter(x=>Number.isInteger(x)&&x>0).slice(0,50):[];
+ out.talkSelectedInit=!!src.talkSelectedInit;
+ out.talkTutorialHidden=!!src.talkTutorialHidden;
+ const code=String(src.licenseCode||"").trim().toUpperCase();
+ out.licenseCode=/^[A-Z0-9-]{4,64}$/.test(code)?code:"";
+ out.plan=out.licenseCode?"pro":"free";
+ out.licenseActivated=false;out.sessionToken="";
+ return out;
+}
+async function applyImportedBackup(next){
+ S=next;bankKey=null;talkLoaded=false;
+ document.body.dataset.theme=S.theme;$("#themeSelect").value=S.theme;
+ save();mirrorStateNative();applyPlan();renderTalk();renderBroadcast();renderBankUI();
+ const filled=S.slots.filter(sl=>sl.url||!/^Slot \d+$/.test(sl.name)).length;
+ let msg="✅ Cadangan dipulihkan: "+filled+" slot terisi, "+S.bank.items.length
+  +" API key terenkripsi di Bank. Sesi login Muse tidak ikut cadangan — buka tiap slot dan login ulang sekali.";
+ if(S.licenseCode){
+  licenseVerifying=true;applyPlan();
+  try{
+   const{status,data}=await checkLicense(S.licenseCode);
+   licenseVerifying=false;
+   if(data&&data.pro){S.plan="pro";S.licenseActivated=true;
+    if(data.sessionToken)S.sessionToken=data.sessionToken;
+    persistLicenseNative();save();applyPlan();
+    msg+=" 👑 Pro aktif lagi otomatis.";
+    $("#licenseMsg").textContent="✅ Pro aktif di perangkat ini.";
+   }else{
+    S.plan="free";S.licenseActivated=false;save();applyPlan();
+    msg+=" ⚠️ Kode lisensi tersimpan tapi server menolak ("+status+"): "
+     +((data&&data.error)||"tidak aktif")+" Setelah admin reset, tutup-buka aplikasi.";
+   }
+  }catch{licenseVerifying=false;applyPlan();
+   msg+=" ⚠️ Kode lisensi tersimpan; verifikasi server gagal jaringan, coba buka lagi aplikasi saat online."}
+ }
+ setDataMsg(msg);
+}
+$("#importBtn").onclick=()=>{$("#importFile").click()};
+$("#importFile").onchange=e=>{
+ const file=e.target.files&&e.target.files[0];
+ e.target.value="";
+ if(!file)return;
+ if(file.size>10*1024*1024){setDataMsg("❌ File cadangan terlalu besar (maks 10 MB).");return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  let parsed=null;
+  try{parsed=JSON.parse(String(reader.result||""))}catch{}
+  const next=sanitizeBackup(parsed);
+  if(!next){setDataMsg("❌ File ini bukan cadangan SenkuMulti yang sah. Pilih file senkumulti-cadangan.json hasil Export.");return}
+  const filled=next.slots.filter(sl=>sl.url||!/^Slot \d+$/.test(sl.name)).length;
+  if(!confirm("Import cadangan ini?\n\n"+filled+" slot terisi, "+next.bank.items.length
+   +" API key terenkripsi, lisensi: "+(next.licenseCode?"ada kode Pro":"tidak ada")
+   +".\n\nData SenkuMulti saat ini di aplikasi ini akan diganti. Sesi login Muse tidak ikut cadangan.")){
+   setDataMsg("Import dibatalkan.");return}
+  applyImportedBackup(next);
+ };
+ reader.onerror=()=>setDataMsg("❌ File cadangan tidak bisa dibaca.");
+ reader.readAsText(file);
+};
+$("#clearLicenseBtn").onclick=()=>{
+ if(!confirm("Hapus kode lisensi tersimpan dari aplikasi ini? Pro kembali Free. Kode bisa dimasukkan lagi nanti."))return;
+ S.plan="free";S.licenseActivated=false;S.sessionToken="";S.licenseCode="";
+ clearLicenseNative();save();applyPlan();
+ $("#licenseMsg").textContent="Kode lisensi tersimpan dihapus. Masukkan kode untuk mengaktifkan Pro.";
+};
+$("#resetBtn").onclick=()=>{
+ if(!confirm("Reset semua data lokal SenkuMulti? Sesi login semua slot di aplikasi ikut dibersihkan."))return;
+ if(confirm("Export cadangan dulu sebelum reset?\n\nSangat disarankan, supaya slot + Bank + lisensi bisa di-Import lagi setelah reset.")){
+  if(doExport())setDataMsg("Cadangan diexport. Reset dibatalkan dulu — pastikan file tersimpan, lalu ketuk Reset lagi bila tetap mau reset.");
+  return;
+ }
+ resettingData=true;clearTimeout(mirrorTimer);
+ try{if(window.Android&&Android.clearSlot)for(let n=1;n<=20;n++)Android.clearSlot(n)}catch{}
+ clearLicenseNative();
+ try{if(window.Android&&Android.clearStateBackup)Android.clearStateBackup()}catch{}
+ try{localStorage.removeItem(KEY);localStorage.removeItem("senkumulti_device_id")}catch{}
+ setTimeout(()=>location.reload(),600);
+};
 
 /* pwa */
 let deferred;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("#installBtn").hidden=false});
@@ -1155,7 +1329,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.6.4",APP_VERSION_CODE=164;
+const APP_VERSION="1.6.5",APP_VERSION_CODE=165;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){

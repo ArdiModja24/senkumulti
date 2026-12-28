@@ -228,10 +228,17 @@
     <div class="set-row"><span>📦 Paket</span><b id="planName">Free</b></div>
     <div class="set-row"><span>🎨 Tema</span>
       <select id="themeSelect" aria-label="Tema"><option value="mint">Senku Lab Mint</option><option value="violet">Violet</option><option value="amber">Amber</option><option value="light">Terang</option></select></div>
-    <div class="set-row"><span>🗄️ Data &amp; Penyimpanan</span><span><button id="exportBtn">Export</button> <button id="resetBtn" class="danger">Reset</button></span></div>
+    <div class="set-row set-info"><span>🗄️ Data &amp; Penyimpanan<small>Cadangan berisi slot, avatar, Bank API Key terenkripsi, dan kode lisensi. Simpan file-nya privat, jangan dibagikan. Sesi login Muse tiap slot tidak ikut cadangan — setelah import, login ulang tiap slot.</small></span></div>
+    <div class="row data-actions">
+      <button type="button" id="exportBtn" class="primary">⬇️ Export Cadangan</button>
+      <button type="button" id="importBtn" class="primary">⬆️ Import Cadangan</button>
+      <button type="button" id="resetBtn" class="danger">Reset</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <p class="hint" id="dataMsg" role="status" aria-live="polite">Export sebelum update/reset. Import untuk memulihkan cadangan setelah reset atau install ulang.</p>
     <div class="set-row"><span>⬆️ Update Aplikasi</span><button type="button" id="updateBtn" class="primary update-btn">Cek Update</button></div>
     <p class="hint update-inline-msg" id="updateInlineMsg" role="status" aria-live="polite">Ketuk Cek Update untuk memeriksa versi terbaru.</p>
-    <div class="set-row set-info"><span>ℹ️ Tentang SenkuMulti<small>Versi 1.6.4 · Kerajaan Sains. Free: 10 slot + Broadcast. Pro: 20 slot, Muse Talk, Bank API Key lokal, Monitor Token.</small></span></div>
+    <div class="set-row set-info"><span>ℹ️ Tentang SenkuMulti<small>Versi 1.6.5 · Kerajaan Sains. Free: 10 slot + Broadcast. Pro: 20 slot, Muse Talk, Bank API Key lokal, Monitor Token.</small></span></div>
     <div class="set-row set-info"><span>❓ Bantuan &amp; Dukungan<small>Domain resmi multi.senkustudio.my.id. Update lewat Pengaturan → Cek Update. Lisensi Pro 1 perangkat; pindah HP minta reset ke admin.</small></span></div>
   </div>
   <div class="card">
@@ -252,14 +259,16 @@
     </ul>
     <div class="row"><input id="licenseCode" placeholder="Kode lisensi Pro" style="flex:1" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="licenseBtn" class="primary">Aktifkan Pro</button></div>
     <p class="hint" id="licenseMsg">Masukkan kode lisensi untuk mengaktifkan Pro.</p>
+    <div class="row"><button type="button" id="clearLicenseBtn">Hapus kode tersimpan</button></div>
     <p class="hint">Ketentuan lisensi: <b>1 lisensi hanya untuk 1 perangkat</b>. Install ulang di perangkat yang sama bisa diaktifkan lagi dengan kode yang sama. Pindah perangkat harus minta reset lisensi ke admin. Lisensi tidak bisa dipakai di 2 HP bersamaan.</p>
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.6.4</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.6.5</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <button type="button" id="updateBtn2" class="primary update-btn update-btn-big">⬆️ Cek Update</button>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
+    <p class="hint"><b>Update dipasang di atas aplikasi lama — jangan uninstall dan jangan hapus data aplikasi</b>, supaya sesi login slot dan Pro tetap tersimpan. Bila installer meminta uninstall dulu, berhenti dan hubungi admin. Untuk aman, Export Cadangan dulu sebelum update.</p>
   </div>
   <button class="logout" data-goto="slots">‹ Kembali ke Beranda</button>
 </section>
@@ -277,7 +286,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.6.4</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.6.5</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">

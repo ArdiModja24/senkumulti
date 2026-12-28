@@ -11,6 +11,7 @@ module.exports = async (req, res) => {
   const body = readBody(req);
   const code = normalizeCode(body.code);
   const deviceId = String(body.deviceId || "").trim().slice(0, 128);
+  const legacyDeviceId = String(body.legacyDeviceId || "").trim().slice(0, 128);
   if (!code) return res.status(400).json({ pro: false, error: "Kode lisensi kosong." });
   if (!deviceId) return res.status(400).json({ pro: false, error: "Perangkat tidak dikenali. Perbarui aplikasi lalu coba lagi." });
   try {
@@ -46,8 +47,23 @@ module.exports = async (req, res) => {
     if (!lic.active) return fail(403, "Lisensi ini sudah dinonaktifkan. Hubungi admin SenkuMulti.");
     if (lic.expires_at && new Date(lic.expires_at) < new Date())
       return fail(403, "Lisensi ini sudah kedaluwarsa. Hubungi admin SenkuMulti untuk perpanjang.");
-    if (lic.device_id && lic.device_id !== deviceId)
-      return fail(409, "Lisensi sudah dipakai di perangkat lain. Satu lisensi hanya untuk satu perangkat — minta reset ke admin kalau pindah HP.");
+    if (lic.device_id && lic.device_id !== deviceId) {
+      // Migrasi update: versi lama bisa mengikat ID acak web- dari
+      // localStorage; versi baru memakai ID APK stabil. Bila aplikasi
+      // membuktikan memegang ID lama persis (tersimpan di instalasi
+      // yang sama), ikatan dipindah atomik ke ID baru — bukan HP lain.
+      const canMigrate = legacyDeviceId && legacyDeviceId === lic.device_id
+        && legacyDeviceId.startsWith("web-") && deviceId.startsWith("apk-");
+      if (canMigrate) {
+        const moved = await sql(
+          `UPDATE licenses SET device_id=$2
+           WHERE code_hash=$1 AND device_id=$3 RETURNING device_id`,
+          [hash, deviceId, legacyDeviceId]);
+        if (moved.length) lic.device_id = deviceId;
+      }
+      if (lic.device_id !== deviceId)
+        return fail(409, "Lisensi sudah dipakai di perangkat lain. Satu lisensi hanya untuk satu perangkat — minta reset ke admin kalau pindah HP.");
+    }
     if (!lic.device_id) {
       // Ikat perangkat pertama secara atomik (anti balapan 2 HP).
       const bound = await sql(

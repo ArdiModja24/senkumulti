@@ -320,3 +320,31 @@ deploy ketiganya bersama.
   pulih, pembeli lama, Pro palsu ditolak server, Pro palsu offline
   terkunci, Cek Update + installer, watchdog update, Proton sukses
   dan gagal jujur. Bukti terakhir tetap tes HP asli bos.
+
+## v1.6.5 (2026-12-28) — update tidak menghapus data + Export/Import
+- Keluhan bos: update APK dari luar membuat Pro hilang, akun slot
+  logout, lisensi ditolak "perangkat lain"; tombol Export tidak
+  berfungsi dan Import tidak ada.
+- Akar masalah: kode tidak pernah menghapus data saat update dan
+  paket+sertifikat tetap sama, jadi update di atas aplikasi lama
+  mempertahankan data Android. Pola hilang semua = data aplikasi
+  terhapus/uninstall-install. Bug kami memperparah: penolakan server
+  409 menghapus kode lisensi tersimpan, ID perangkat cadangan acak
+  di localStorage bisa berubah, cookie sesi slot hanya di-flush
+  saat pause, Export blob tidak jalan di WebView APK, Import belum ada.
+- Perbaikan: cermin data dashboard di penyimpanan privat native
+  (pulih bila localStorage WebView hilang); kode lisensi TIDAK
+  dihapus saat 401/403/409 (Pro aktif lagi otomatis setelah admin
+  reset/perpanjang + tutup-buka aplikasi; hapus kode hanya lewat
+  tombol eksplisit); ID perangkat cadangan stabil native + server
+  memigrasi ikatan ID lama web- ke ID APK bila ID lama dibuktikan;
+  cookie sesi slot di-flush saat login/selesai/pause/destroy.
+- Export Cadangan berfungsi di APK (folder Download Android 10+,
+  berbagi file untuk lebih lama) dan web (unduh file). Import
+  Cadangan baru di Pengaturan, menerima format baru + export lama,
+  sanitasi penuh, konfirmasi ringkasan sebelum menimpa, lisensi
+  diverifikasi ulang ke server. Jujur: sesi login Muse tiap slot
+  tidak ikut cadangan — setelah import login ulang tiap slot.
+  File cadangan berisi kode lisensi: simpan privat.
+- Reset menawarkan Export dulu; reset eksplisit tetap menghapus
+  sesi slot, lisensi, dan cermin native.
