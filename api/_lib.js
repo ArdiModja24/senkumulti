@@ -54,6 +54,29 @@ async function ensureSchema() {
     fails INT NOT NULL DEFAULT 0,
     window_start TIMESTAMPTZ NOT NULL DEFAULT now(),
     locked_until TIMESTAMPTZ)`);
+  // Order Lynk SenkuMulti: satu refId = satu lisensi. Kode utuh tidak
+  // disimpan; code_ciphertext AES-256-GCM hanya untuk retry/resend kode
+  // yang sama, licenses tetap hanya menyimpan hash kode.
+  await sql(`CREATE TABLE IF NOT EXISTS license_orders (
+    id BIGSERIAL PRIMARY KEY,
+    ref_id TEXT UNIQUE NOT NULL,
+    message_id TEXT,
+    buyer_email TEXT NOT NULL,
+    amount TEXT,
+    product TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending'
+      CHECK (status IN ('pending','config_missing','processing','email_failed','sent')),
+    license_id BIGINT REFERENCES licenses(id) ON DELETE SET NULL,
+    code_ciphertext TEXT,
+    code_hint TEXT,
+    email_idempotency_key TEXT,
+    email_provider_id TEXT,
+    attempts INT NOT NULL DEFAULT 0,
+    last_error TEXT,
+    processing_started_at TIMESTAMPTZ,
+    sent_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   migrated = true;
 }
 

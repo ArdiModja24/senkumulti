@@ -1,7 +1,11 @@
 // POST /api/license-admin {adminKey, action, ...} — kelola lisensi (pemilik saja).
-// action: create {count, note, days} | reset {code} | revoke {code} | list
-// Kode pembeli hanya ditampilkan sekali saat dibuat; database simpan hash saja.
+// action: create {count, note, days} | reset {code} | revoke {code} | list |
+//         list-orders {limit, status} | retry-order {refId} |
+//         resend-order {refId}
+// Kode manual hanya ditampilkan sekali saat dibuat. Order otomatis tidak
+// pernah mengembalikan kode utuh; admin hanya melihat hint dan status.
 const { isAdmin, codeHash, sql, ensureSchema, generateCode, readBody, ipAttemptKey, cleanupAttempts, licenseLocked, recordLicenseFail, clearLicenseFails } = require("./_lib");
+const { createOrderService } = require("./_orders");
 
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
@@ -54,7 +58,29 @@ module.exports = async (req, res) => {
          FROM licenses ORDER BY created_at DESC LIMIT 200`);
       return res.status(200).json({ ok: true, licenses: rows });
     }
-    return res.status(400).json({ ok: false, error: "Action tidak dikenal: create/reset/revoke/list." });
+    if (action === "list-orders") {
+      const orders = await createOrderService().listOrders({
+        limit: body.limit,
+        status: body.status,
+      });
+      return res.status(200).json({ ok: true, orders });
+    }
+    if (action === "retry-order" || action === "resend-order") {
+      const refId = String(body.refId || body.ref_id || "").trim().slice(0, 200);
+      if (!refId) return res.status(400).json({ ok: false, error: "refId wajib diisi." });
+      const result = await createOrderService().processOrder(refId, {
+        fromAdmin: true,
+        forceResend: action === "resend-order",
+      });
+      return res.status(result.statusCode).json({
+        ok: result.ok,
+        duplicate: !!result.duplicate,
+        order: result.order || null,
+        ...(result.error ? { error: result.error } : {}),
+        ...(result.missing ? { missing: result.missing } : {}),
+      });
+    }
+    return res.status(400).json({ ok: false, error: "Action tidak dikenal: create/reset/revoke/list/list-orders/retry-order/resend-order." });
   } catch (e) {
     return res.status(500).json({ ok: false, error: "Server bermasalah, coba lagi sebentar." });
   }
