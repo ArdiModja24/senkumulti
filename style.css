@@ -360,3 +360,8 @@ body[data-theme=mint] input[type=range]{accent-color:var(--mint)}
 
 button:disabled{opacity:.5;cursor:not-allowed}
 .set-info small{display:block;color:var(--muted);font-weight:400;margin-top:4px;line-height:1.45}
+
+/* v1.6.2: tombol update besar, selalu bisa diketuk, status di dekat tombol */
+.update-btn{min-height:48px;min-width:132px;padding:12px 18px;position:relative;z-index:2;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.update-btn-big{width:100%;margin-top:10px;font-size:16px}
+.update-inline-msg{margin:2px 4px 0}

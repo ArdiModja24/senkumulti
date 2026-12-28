@@ -283,3 +283,13 @@ deploy ketiganya bersama.
 - Penyebab: jalur anti-Pro-palsu/cek tanda tangan v1.5.9 bisa menurunkan plan lokal, lalu verifikasi server yang sukses tidak menaikkan plan lagi.
 - Perbaikan: verifikasi server sukses wajib memulihkan Pro; kegagalan sementara/cek lokal tidak menghapus lisensi; kode lisensi disimpan juga di penyimpanan privat native APK agar tidak hilang bila localStorage WebView berubah saat update; cek sertifikat menerima sertifikat resmi di penandatangan isi maupun riwayat.
 - Ikatan perangkat lisensi pemilik dilepas admin agar aktivasi ulang di HP pemilik pasti diterima.
+
+## v1.6.2 (2026-12-28) — tombol Cek Update tidak bisa diklik
+- Penyebab: tombol dinonaktifkan saat mengecek dan hanya hidup lagi bila
+  callback native membalas; jalur sibuk native diam tanpa callback dan
+  pesan hasil tampil jauh di bawah tombol, jadi klik terasa tidak bereaksi.
+- Perbaikan: status hasil tampil tepat di bawah tombol, tombol kedua besar
+  di kartu Update Aplikasi, watchdog 25 detik menghidupkan tombol lagi bila
+  native tidak membalas, native selalu membalas (termasuk saat sibuk),
+  cek versi memakai cache-buster, URL APK alias resmi lama diterima lagi
+  untuk transisi updater lama. SHA-256/ukuran/tanda tangan tetap wajib.

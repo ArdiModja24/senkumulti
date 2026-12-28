@@ -1114,7 +1114,7 @@ $("#avatarInput").onchange=e=>{
    verifikasi SHA-256, dan membuka installer ditangani sisi Android
    (fetch dari file:// terhalang CORS). Di web, cek same-origin lalu
    unduh APK resmi untuk dipasang manual di Android. */
-const APP_VERSION="1.6.1",APP_VERSION_CODE=161;
+const APP_VERSION="1.6.2",APP_VERSION_CODE=162;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);
 function installedVersion(){
@@ -1126,7 +1126,22 @@ function installedVersion(){
   }catch{}
   return{name:APP_VERSION,code:APP_VERSION_CODE};
 }
-function setUpdateMsg(html){const el=$("#updateMsg");if(el)el.innerHTML=html}
+function setUpdateMsg(html){const el=$("#updateMsg");if(el)el.innerHTML=html;
+  const inl=$("#updateInlineMsg");if(inl)inl.innerHTML=html}
+function setUpdateBtns(disabled,text){["#updateBtn","#updateBtn2"].forEach(sel=>{
+  const b=$(sel);if(!b)return;b.disabled=!!disabled;if(text)b.textContent=text})}
+let updateWatchdog=null;
+function armUpdateWatchdog(ms){
+  clearTimeout(updateWatchdog);
+  updateWatchdog=setTimeout(()=>{
+    /* Native tidak membalas (bridge macet/jaringan menggantung):
+       tombol WAJIB hidup lagi, jangan terkunci "Mengecek…" selamanya. */
+    setUpdateBtns(false,updateAvailable?"⬇️ Unduh & Install v"+updateAvailable.versionName:"Cek Update");
+    setUpdateBar(null);
+    setUpdateMsg("⚠️ Pengecekan update tidak dibalas aplikasi. Ketuk <b>Cek Update</b> lagi; kalau tetap macet, unduh APK resmi dari <b>multi.senkustudio.my.id</b> lalu pasang di atas aplikasi ini (data tetap tersimpan).");
+  },ms||25000);
+}
+function disarmUpdateWatchdog(){clearTimeout(updateWatchdog);updateWatchdog=null}
 function setUpdateBar(pct){
   const bar=$("#updateBar"),fill=$("#updateBarFill");
   if(!bar||!fill)return;
@@ -1138,57 +1153,76 @@ function setUpdateBar(pct){
   const el=$("#appVersion");if(el)el.textContent="v"+v.name;
 })();
 window.onUpdateCheck=(status,version,notes)=>{
-  const btn=$("#updateBtn");if(btn)btn.disabled=false;
+  disarmUpdateWatchdog();
+  const btn=$("#updateBtn");setUpdateBtns(false);
   const cur=installedVersion();
   if(status==="available"){
     updateAvailable={versionName:version};
-    if(btn)btn.textContent="⬇️ Unduh & Install v"+version;
+    setUpdateBtns(false,"⬇️ Unduh & Install v"+version);
     setUpdateMsg("🎉 Update <b>v"+esc(version)+"</b> tersedia (terpasang v"+esc(cur.name)+")."
       +(notes?"<br>"+esc(notes):"")
       +"<br>Ketuk <b>Unduh &amp; Install</b> — aplikasi mengunduhnya sendiri, lalu installer Android terbuka.");
   }else if(status==="latest"){
     updateAvailable=null;
-    if(btn)btn.textContent="Cek Update";
+    setUpdateBtns(false,"Cek Update");
     setUpdateMsg("✅ Sudah versi terbaru: <b>v"+esc(cur.name)+"</b>. Tidak ada update.");
   }else{
-    if(btn)btn.textContent="Cek Update";
-    setUpdateMsg("⚠️ Gagal mengecek update. Periksa koneksi internet, lalu coba lagi.");
+    setUpdateBtns(false,"Cek Update");
+    setUpdateMsg("⚠️ Gagal mengecek update. Periksa koneksi internet, lalu ketuk Cek Update lagi.");
   }
 };
 window.onUpdateProgress=(pct,stage)=>{
+  if(stage!=="unduh")disarmUpdateWatchdog();else armUpdateWatchdog(90000);
   const btn=$("#updateBtn");
   if(stage==="unduh"){
-    if(btn){btn.disabled=true;btn.textContent="Mengunduh… "+pct+"%"}
+    setUpdateBtns(true,"Mengunduh… "+pct+"%");
     setUpdateBar(pct);
     setUpdateMsg("⬇️ Mengunduh update… <b>"+pct+"%</b> — jangan tutup aplikasi.");
   }else if(stage==="installer"){
     setUpdateBar(100);
-    if(btn){btn.disabled=false;btn.textContent="Cek Update"}
+    setUpdateBtns(false,"Cek Update");
     updateAvailable=null;
     setUpdateMsg("✅ Unduhan terverifikasi. Installer Android terbuka — ketuk <b>Install/Update</b> di sana untuk selesai. Data &amp; sesi slot tetap tersimpan.");
   }else if(stage==="izin"){
     setUpdateBar(null);
-    if(btn){btn.disabled=false;btn.textContent="⬇️ Unduh & Install"}
+    setUpdateBtns(false,"⬇️ Unduh & Install");
     setUpdateMsg("🔐 Android meminta izin sekali: izinkan <b>“Install aplikasi tidak dikenal”</b> untuk SenkuMulti di layar yang terbuka, lalu kembali dan ketuk <b>Unduh &amp; Install</b> lagi.");
   }else{
     setUpdateBar(null);
-    if(btn){btn.disabled=false;btn.textContent="Cek Update"}
+    setUpdateBtns(false,updateAvailable?"⬇️ Unduh & Install v"+updateAvailable.versionName:"Cek Update");
     setUpdateMsg("⚠️ Update gagal ("+esc(String(stage).replace(/^error:/,""))+"). Coba lagi; kalau tetap gagal, unduh APK resmi dari multi.senkustudio.my.id.");
   }
 };
-$("#updateBtn").onclick=async()=>{
-  const btn=$("#updateBtn");
+async function handleUpdateClick(){
   if(updateAvailable){
-    if(isApk()){Android.downloadUpdate();return}
+    if(isApk()){
+      setUpdateBtns(true,"Menyiapkan unduhan…");
+      setUpdateMsg("⬇️ Menyiapkan unduhan update v"+esc(updateAvailable.versionName)+"…");
+      armUpdateWatchdog(90000);
+      try{Android.downloadUpdate()}catch(e){
+        disarmUpdateWatchdog();
+        setUpdateBtns(false,"⬇️ Unduh & Install v"+updateAvailable.versionName);
+        setUpdateMsg("⚠️ Unduhan update tidak bisa dimulai di aplikasi. Unduh APK resmi dari <b>multi.senkustudio.my.id</b> lalu pasang di atas aplikasi ini.");
+      }
+      return;
+    }
     /* web: unduh APK resmi, pasang manual di Android */
     location.href=(updateAvailable.apkUrl&&updateAvailable.apkUrl.startsWith("https://multi.senkustudio.my.id/"))
       ?updateAvailable.apkUrl:"https://multi.senkustudio.my.id/SenkuMulti.apk";
     setUpdateMsg("⬇️ Mengunduh APK v"+esc(updateAvailable.versionName)+" — buka file-nya di Android untuk install. Di aplikasi APK, proses ini otomatis sampai installer.");
     return;
   }
-  btn.disabled=true;btn.textContent="Mengecek…";
+  setUpdateBtns(true,"Mengecek…");
   setUpdateMsg("🔎 Mengecek versi terbaru di server resmi…");
-  if(isApk()){Android.checkForUpdate();return}
+  if(isApk()){
+    armUpdateWatchdog(25000);
+    try{Android.checkForUpdate()}catch(e){
+      disarmUpdateWatchdog();
+      setUpdateBtns(false,"Cek Update");
+      setUpdateMsg("⚠️ Pengecekan update tidak bisa dimulai. Tutup lalu buka lagi aplikasi, atau unduh APK resmi dari <b>multi.senkustudio.my.id</b>.");
+    }
+    return;
+  }
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});
     if(!r.ok)throw new Error("http "+r.status);
@@ -1199,7 +1233,10 @@ $("#updateBtn").onclick=async()=>{
       updateAvailable.apkUrl=j.apkUrl; /* onUpdateCheck tidak membawa URL */
     }else window.onUpdateCheck("latest",j.versionName,"");
   }catch{window.onUpdateCheck("error","","")}
-};
+}
+["#updateBtn","#updateBtn2"].forEach(sel=>{
+  const b=$(sel);if(b)b.addEventListener("click",handleUpdateClick);
+});
 
 /* ===== v1.3.8: Back dashboard — pertama tanya, kedua keluar ===== */
 let exitArmed=false;
