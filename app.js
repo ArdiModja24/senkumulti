@@ -1095,14 +1095,24 @@ function backupPayload(){
   exportedAt:new Date().toISOString(),appVersion:APP_VERSION,
   data:{...S,sessionToken:""}};
 }
+window.onExportResult=msg=>{setDataMsg(String(msg||""))};
 function doExport(){
  const content=JSON.stringify(backupPayload(),null,2);
- try{
-  if(window.Android&&Android.exportBackup){
+ /* Di APK export WAJIB lewat native (pemilih tempat simpan).
+    Unduhan blob tidak jalan di WebView: dulu jalur itu tampil
+    "sukses" padahal tidak ada file. Sekarang kegagalan native
+    dilaporkan apa adanya, tanpa sukses palsu. */
+ if(window.Android){
+  try{
+   if(!Android.exportBackup)throw new Error("bridge");
    const msg=String(Android.exportBackup(content)||"");
-   if(msg){setDataMsg(msg);return true}
+   if(!msg)throw new Error("empty");
+   setDataMsg(msg);return true;
+  }catch{
+   setDataMsg("❌ Export gagal dibuka di aplikasi ini. Update SenkuMulti ke versi terbaru lalu coba lagi.");
+   return false;
   }
- }catch{}
+ }
  try{
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([content],{type:"application/json"}));
@@ -1331,7 +1341,7 @@ $("#avatarInput").onchange=e=>{
    (server memberi CORS khusus file publik ini), lalu menyerahkan data
    update ke native lewat prepareUpdate yang memvalidasi sama ketat.
    Kegagalan menampilkan alasan aslinya, bukan pesan generik. */
-const APP_VERSION="1.6.6",APP_VERSION_CODE=166;
+const APP_VERSION="1.6.7",APP_VERSION_CODE=167;
 let updateAvailable=null; /* {versionName,apkUrl} bila ada versi baru */
 let updateFallbackTried=false,updateRecheckTried=false;
 const isApk=()=>!!(window.Android&&Android.checkForUpdate);

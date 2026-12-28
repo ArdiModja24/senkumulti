@@ -1,1 +1,9 @@
-{"apkUrl": "https://multi.senkustudio.my.id/SenkuMulti.apk", "app": "SenkuMulti", "notes": "Cek Update diperkuat: jalur cadangan resmi bila jaringan HP gagal ke domain utama, redirect resmi diikuti, status sibuk tidak lagi tampil gagal, alasan gagal ditampilkan apa adanya, dan data update yang hilang disiapkan ulang otomatis.", "sha256": "0d7e4f5d3ff083d16458831e1f5bfac34a42dd6a64b299ddae84726622b018ce", "size": 1053790, "versionCode": 166, "versionName": "1.6.6"}
+{
+ "apkUrl": "https://multi.senkustudio.my.id/SenkuMulti.apk",
+ "app": "SenkuMulti",
+ "notes": "Export Cadangan kini membuka pilihan tempat simpan file; sukses hanya setelah file benar-benar tertulis, batal/gagal dilaporkan apa adanya (tidak ada lagi sukses palsu tanpa file).",
+ "sha256": "c1c65592f04e90a1627a04339437ce59d934720a911d742c5e02d098c2c154a2",
+ "size": 1053790,
+ "versionCode": 167,
+ "versionName": "1.6.7"
+}
