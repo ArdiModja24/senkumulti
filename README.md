@@ -348,3 +348,27 @@ deploy ketiganya bersama.
   File cadangan berisi kode lisensi: simpan privat.
 - Reset menawarkan Export dulu; reset eksplisit tetap menghapus
   sesi slot, lisensi, dan cermin native.
+
+## v1.6.6 (2026-12-28) — Cek Update masih gagal di HP bos
+- Keluhan bos: di v1.6.2 status Cek Update gagal, dan di v1.6.4
+  (sesudah unduh manual) Cek Update ke v1.6.5 masih gagal. Server
+  terverifikasi sehat dari luar (version.json + APK 200, tanpa
+  redirect), dan lisensi native POST dari HP bos terbukti jalan —
+  jadi kegagalan ada di jalur cek update HP, tetapi pesan lama
+  menyembunyikan alasannya ("periksa koneksi") untuk semua sebab.
+- Perbaikan native: cek update mencoba domain resmi lalu alias resmi
+  lama sebagai cadangan internal (tidak ditampilkan; file tetap
+  wajib lolos SHA-256 + ukuran + paket + sertifikat resmi), redirect
+  diikuti hanya ke host resmi, User-Agent/Accept jelas, timeout
+  lebih pendek, status "sibuk" bukan error, busy dibebaskan sebelum
+  callback, unduhan mencoba host resmi satunya bila host pertama
+  gagal, alasan gagal asli ditampilkan di layar.
+- Perbaikan JS: bila cek native gagal, jalur cadangan fetch
+  version.json (CORS khusus file publik itu di vercel.json) lalu
+  data update diserahkan ke native lewat prepareUpdate (validasi
+  sama ketat); data update native yang hilang (cek-dulu) disiapkan
+  ulang otomatis lalu unduhan lanjut; watchdog cek 45 detik.
+- Transisi: HP yang masih di versi lama dengan updater gagal tetap
+  perlu unduh APK resmi sekali dari multi.senkustudio.my.id dan
+  pasang di atas aplikasi lama; sesudah v1.6.6 terpasang, Cek
+  Update punya jalur cadangan + alasan gagal yang terlihat.
