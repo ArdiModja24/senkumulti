@@ -2,22 +2,21 @@
 const { sql, ensureSchema, cors } = require("./_lib");
 
 module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   if (cors(req, res)) return;
-  let database = false, licenses = null;
+  let database = false;
   try {
     await ensureSchema();
-    const rows = await sql(`SELECT count(*)::int AS n FROM licenses WHERE active`);
-    database = true; licenses = rows[0].n;
+    await sql(`SELECT 1`);
+    database = true;
   } catch {}
   res.status(database ? 200 : 500).json({
     ok: database,
     app: "SenkuMulti",
-    version: "1.5.9",
+    version: "1.6.0",
     monitorTokenAuto: true,
     talkRelay: true,
-    databaseConfigured: Boolean(process.env.DATABASE_URL),
     database,
-    activeLicenses: licenses,
     time: new Date().toISOString(),
   });
 };

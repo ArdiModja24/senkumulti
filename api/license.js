@@ -2,9 +2,10 @@
 // Aturan: 1 lisensi = 1 perangkat. Install ulang di perangkat yang sama
 // boleh aktif lagi (deviceId APK dari Android ID, stabil). Pindah perangkat
 // harus reset oleh admin. Tidak bisa dipakai 2 HP bersamaan.
-const { OWNER_CODE_HASH, codeHash, normalizeCode, sql, ensureSchema, readBody, cors, issueSessionToken, attemptKey, licenseLocked, recordLicenseFail, clearLicenseFails } = require("./_lib");
+const { OWNER_CODE_HASH, codeHash, normalizeCode, sql, ensureSchema, readBody, cors, issueSessionToken, attemptKey, ipAttemptKey, cleanupAttempts, licenseLocked, recordLicenseFail, clearLicenseFails, hashEquals } = require("./_lib");
 
 module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   if (cors(req, res)) return;
   if (req.method !== "POST") return res.status(405).json({ pro: false, error: "POST saja" });
   const body = readBody(req);
@@ -15,12 +16,14 @@ module.exports = async (req, res) => {
   try {
     await ensureSchema();
     const aKey = attemptKey(req, deviceId);
-    if (await licenseLocked(aKey))
+    const ipKey = ipAttemptKey(req, "license");
+    cleanupAttempts().catch(() => {});
+    if ((await licenseLocked(aKey)) || (await licenseLocked(ipKey)))
       return res.status(429).json({ pro: false, error: "Terlalu banyak percobaan kode salah. Tunggu 15 menit lalu coba lagi." });
     const hash = codeHash(code);
     // Kode pemilik: baris dibuat sekali saat aktivasi pertama,
     // sesudah itu aturan ikat-perangkat yang sama berlaku.
-    if (hash === OWNER_CODE_HASH) {
+    if (hashEquals(hash, OWNER_CODE_HASH)) {
       await sql(
         `INSERT INTO licenses (code_hash, plan, owner_email, code_hint, note)
          VALUES ($1,'pro','owner',$2,'Lisensi pemilik')
@@ -30,12 +33,16 @@ module.exports = async (req, res) => {
     const rows = await sql(
       `SELECT id, code_hash, plan, active, device_id, expires_at FROM licenses WHERE code_hash=$1`, [hash]);
     const fail = async (status, error) => {
-      if (status === 401) await recordLicenseFail(aKey).catch(() => {});
+      if (status === 401) {
+        await recordLicenseFail(aKey).catch(() => {});
+        await recordLicenseFail(ipKey).catch(() => {});
+      }
       await new Promise((r) => setTimeout(r, 300)); // rem tebak kode
       return res.status(status).json({ pro: false, error });
     };
     if (!rows.length) return fail(401, "Kode lisensi tidak dikenal.");
     const lic = rows[0];
+    if (lic.plan !== "pro") return fail(403, "Lisensi ini bukan paket Pro. Hubungi admin SenkuMulti.");
     if (!lic.active) return fail(403, "Lisensi ini sudah dinonaktifkan. Hubungi admin SenkuMulti.");
     if (lic.expires_at && new Date(lic.expires_at) < new Date())
       return fail(403, "Lisensi ini sudah kedaluwarsa. Hubungi admin SenkuMulti untuk perpanjang.");
@@ -55,6 +62,7 @@ module.exports = async (req, res) => {
     }
     lic.device_id = deviceId;
     await clearLicenseFails(aKey).catch(() => {});
+    await clearLicenseFails(ipKey).catch(() => {});
     return res.status(200).json({
       pro: true, plan: "pro",
       sessionToken: issueSessionToken(lic),

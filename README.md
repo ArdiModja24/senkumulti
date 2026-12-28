@@ -259,3 +259,22 @@ deploy ketiganya bersama.
   Pertahanan utama tetap lisensi + fitur Pro di server. Repo GitHub
   masih publik — pertimbangkan jadikan privat agar sumber tidak
   dibaca bebas.
+
+## v1.6.0 (2026-12-28) — audit keamanan & kejujuran UI
+- Domain resmi satu-satunya `multi.senkustudio.my.id`: fallback domain
+  lama dihapus dari web + APK; URL APK update memakai domain resmi.
+- API: health tanpa data lisensi, `no-store` di semua endpoint,
+  rate-limit per-IP (lisensi + admin), nama peserta Talk disanitasi +
+  anti-duplikat, lease Talk wajib cocok, job gagal ditandai failed,
+  header keamanan (nosniff/referrer/frame deny), file non-web tidak
+  ikut ter-deploy (`.vercelignore`).
+- Aplikasi: URL slot hanya https muse.ai/auth.muse.ai, Bank khusus
+  Pro + kunci otomatis 1 menit saat ditinggal, status Talk "terhubung"
+  hanya bila cek <10 menit, hitungan Broadcast jujur (termasuk tidak
+  dicoba / belum diketahui), label data Monitor lama >6 jam, wording
+  jujur (avatar manual, Akun Aktif, Hapus dari Slot).
+- Android: kamera/mikrofon hanya origin muse.ai, akses file/content
+  WebView mati, dashboard terkunci di aset lokal, update wajib
+  SHA-256+ukuran dan verifikasi paket/versi/penandatangan sebelum
+  installer, hapus slot/reset membersihkan sesi slot itu, tanpa
+  izin ACCESS_NETWORK_STATE, data tidak ikut backup/transfer.

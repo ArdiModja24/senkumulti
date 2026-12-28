@@ -1,32 +1,42 @@
 // POST /api/license-admin {adminKey, action, ...} — kelola lisensi (pemilik saja).
 // action: create {count, note, days} | reset {code} | revoke {code} | list
 // Kode pembeli hanya ditampilkan sekali saat dibuat; database simpan hash saja.
-const { isAdmin, codeHash, sql, ensureSchema, generateCode, readBody } = require("./_lib");
+const { isAdmin, codeHash, sql, ensureSchema, generateCode, readBody, ipAttemptKey, cleanupAttempts, licenseLocked, recordLicenseFail, clearLicenseFails } = require("./_lib");
 
 module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "POST saja" });
   const body = readBody(req);
-  if (!isAdmin(body.adminKey)) {
-    await new Promise((r) => setTimeout(r, 500));
-    return res.status(401).json({ ok: false, error: "Kunci admin salah." });
-  }
   try {
     await ensureSchema();
+    // Rem tebak kunci admin per-IP, tabel yang sama dengan lisensi.
+    const ipKey = ipAttemptKey(req, "admin");
+    cleanupAttempts().catch(() => {});
+    if (await licenseLocked(ipKey))
+      return res.status(429).json({ ok: false, error: "Terlalu banyak percobaan. Tunggu 15 menit lalu coba lagi." });
+    if (!isAdmin(body.adminKey)) {
+      await recordLicenseFail(ipKey).catch(() => {});
+      await new Promise((r) => setTimeout(r, 500));
+      return res.status(401).json({ ok: false, error: "Kunci admin salah." });
+    }
+    await clearLicenseFails(ipKey).catch(() => {});
     const action = String(body.action || "");
     if (action === "create") {
       const count = Math.max(1, Math.min(50, parseInt(body.count, 10) || 1));
       const note = String(body.note || "").slice(0, 200);
-      const days = parseInt(body.days, 10);
+      const daysRaw = parseInt(body.days, 10);
+      const days = Number.isFinite(daysRaw) && daysRaw > 0
+        ? Math.min(3650, daysRaw) : null;
       const codes = [];
       for (let i = 0; i < count; i++) {
         const code = generateCode();
         await sql(
           `INSERT INTO licenses (code_hash, plan, code_hint, note, expires_at)
            VALUES ($1,'pro',$2,$3, CASE WHEN $4::int IS NULL THEN NULL ELSE now() + ($4::int || ' days')::interval END)`,
-          [codeHash(code), code.slice(-4), note, Number.isFinite(days) && days > 0 ? days : null]);
+          [codeHash(code), code.slice(-4), note, days]);
         codes.push(code);
       }
-      return res.status(200).json({ ok: true, codes, note, days: Number.isFinite(days) && days > 0 ? days : null });
+      return res.status(200).json({ ok: true, codes, note, days });
     }
     if (action === "reset" || action === "revoke") {
       if (!body.code) return res.status(400).json({ ok: false, error: "Kode wajib diisi." });

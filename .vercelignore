@@ -1,0 +1,6 @@
+# Bukan bagian web: jangan ikut ter-deploy ke Vercel.
+android/
+schema.sql
+README.md
+package.json
+*.apk.idsig

@@ -59,10 +59,23 @@ async function ensureSchema() {
 
 // Rem tebak kode lisensi: kunci gabungan IP+perangkat (di-hash,
 // IP mentah tidak disimpan). 10 gagal/15 menit -> kunci 15 menit.
-function attemptKey(req, deviceId) {
+function clientIp(req) {
   const fwd = String((req.headers && (req.headers["x-forwarded-for"] || "")) || "");
-  const ip = (fwd.split(",")[0] || "").trim() || "unknown";
-  return sha256("senkumulti-attempt:" + ip + ":" + String(deviceId || ""));
+  return (fwd.split(",")[0] || "").trim() || "unknown";
+}
+function attemptKey(req, deviceId) {
+  return sha256("senkumulti-attempt:" + clientIp(req) + ":" + String(deviceId || ""));
+}
+// Bucket per-IP saja (tanpa device): menahan tebak kode yang memutar
+// deviceId dari satu IP. Ambang sama, kunci terpisah di tabel yang sama.
+function ipAttemptKey(req, scope) {
+  return sha256("senkumulti-attempt-ip:" + String(scope || "license") + ":" + clientIp(req));
+}
+// Bersihkan baris percobaan lama supaya tabel tidak tumbuh tanpa batas.
+async function cleanupAttempts() {
+  await sql(`DELETE FROM license_attempts
+    WHERE window_start < now() - interval '1 day'
+      AND (locked_until IS NULL OR locked_until < now())`);
 }
 async function licenseLocked(key) {
   const rows = await sql(
@@ -156,5 +169,5 @@ module.exports = {
   OWNER_CODE_HASH, sha256, normalizeCode, codeHash, isAdmin, sql,
   ensureSchema, generateCode, readBody, cors, hashEquals,
   issueSessionToken, verifySessionToken, bearerToken, randomToken,
-  attemptKey, licenseLocked, recordLicenseFail, clearLicenseFails,
+  attemptKey, ipAttemptKey, cleanupAttempts, licenseLocked, recordLicenseFail, clearLicenseFails,
 };

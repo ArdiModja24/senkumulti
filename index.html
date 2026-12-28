@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SenkuMulti — Multi Login Muse</title>
-<meta name="description" content="SenkuMulti: kelola banyak sesi Muse dalam satu aplikasi. 20 slot Pro, Muse Talk, Broadcast, Bank API Key lokal untuk menyimpan key, Monitor Token otomatis dari halaman Muse slot.">
+<meta name="description" content="SenkuMulti: kelola banyak sesi Muse dalam satu aplikasi. Free 10 slot + Broadcast; Pro 20 slot, Muse Talk, Bank API Key lokal, Monitor Token.">
 <meta name="theme-color" content="#03201a">
 <link rel="canonical" href="https://multi.senkustudio.my.id/">
 <meta property="og:url" content="https://multi.senkustudio.my.id/">
@@ -19,7 +19,7 @@
   <img class="splash-logo" src="logo-kerajaan.webp" alt="Logo Kerajaan Sains">
   <div class="splash-name">SenkuMulti</div>
   <div class="splash-sub">Multi Login</div>
-  <p>Multiple Accounts.<br>One App. Unlimited Possibilities.</p>
+  <p>Banyak akun Muse.<br>Satu aplikasi, sesi tiap slot terpisah.</p>
     <div class="splash-bar"><i></i></div>
 </div>
 
@@ -42,7 +42,7 @@
   </div>
   <button class="total-card" data-goto="slots">
     <span class="total-ico">👥</span>
-    <span class="total-meta"><small>Total Akun</small><b id="totalCount">0 Akun</b></span>
+    <span class="total-meta"><small>Akun Aktif</small><b id="totalCount">0 Akun</b></span>
     <span class="chev">›</span>
   </button>
   <div class="row between"><h2>Akun Aktif</h2><span class="pill" id="slotCount"></span></div>
@@ -62,7 +62,7 @@
   <div class="card detail" id="slotDetail">
     <div class="detail-head"><button class="back" data-goto="slots">‹</button><h3>Detail Akun</h3><span>⋮</span></div>
     <div class="detail-ring"><button type="button" class="detail-avatar" id="detailAvatar" aria-label="Ganti avatar dari galeri" title="Ketuk untuk ganti avatar dari galeri">?</button></div>
-    <p class="hint center avatar-hint" id="detectHint">✨ Avatar &amp; nama terdeteksi otomatis saat login · ketuk avatar untuk ganti manual</p>
+    <p class="hint center avatar-hint" id="detectHint">✨ Nama Muse terdeteksi otomatis saat login · avatar manual dari galeri (tidak otomatis)</p>
     <button type="button" id="removeAvatarBtn" class="ghost-btn" hidden>Hapus avatar</button>
     <input id="avatarInput" type="file" accept="image/*" hidden>
     <div class="detail-name" id="detailTitle">Pilih slot</div>
@@ -77,7 +77,7 @@
       <button id="editSlotBtn">✏️<span>Ubah Nama</span></button>
       <button id="avatarBtn">📷<span>Ganti Avatar</span></button>
       <button id="switchSlotBtn">⇄<span>Ganti Akun</span></button>
-      <button id="deleteSlotBtn" class="danger-tile">🗑️<span>Hapus Akun</span></button>
+      <button id="deleteSlotBtn" class="danger-tile">🗑️<span>Hapus dari Slot</span></button>
     </div>
     <div class="row">
       <button id="saveSlot" class="ghost-btn">Simpan</button>
@@ -140,7 +140,7 @@
         <li>Kembali ke sini dan tunggu status peserta menjadi <b>terhubung</b>.</li>
       </ol>
       <p class="hint"><b>Kunci akses hanya tampil sekali.</b> Selesaikan langkah di atas sebelum menekan Sembunyikan. Bila kotak kunci bertuliskan kunci hanya tampil saat dibuat, tekan <b>Kunci baru</b> pada peserta itu untuk membuat kunci pengganti.</p>
-      <div class="row"><input id="talkAccessKey" readonly style="flex:1" autocomplete="off"><button id="talkCopyKey">Salin kunci</button></div>
+      <div class="row"><input id="talkAccessKey" readonly style="flex:1" autocomplete="off"><button id="talkCopyKey" disabled>Salin kunci</button></div>
       <div class="row between"><b>Panduan penghubungan</b><button id="talkGuideToggle" class="ghost-btn" aria-expanded="true">➖ Sembunyikan panduan</button></div>
       <textarea id="talkGuide" rows="12" readonly aria-label="Panduan penghubungan Muse Talk"></textarea>
       <div class="row"><button id="talkCopyGuide" class="primary">Salin panduan</button><button id="talkHideSecret">Sembunyikan</button></div>
@@ -225,16 +225,14 @@
   <div class="pro-banner gold" id="upgradeBannerSettings"><span class="crown">👑</span><div><b>SenkuMulti Pro</b><small>Akses semua fitur premium dan nikmati pengalaman terbaik!</small></div><button class="upgrade" id="upgradeBtn">Upgrade</button></div>
   <h4 class="group-label">Pengaturan Umum</h4>
   <div class="settings-list">
-    <label class="set-row">🔔 Notifikasi <input type="checkbox" class="switch" checked></label>
-    <label class="set-row">🛡️ Keamanan &amp; Privasi <input type="checkbox" class="switch" checked></label>
     <label class="set-row">🌙 Mode Gelap <input type="checkbox" class="switch" checked disabled></label>
     <div class="set-row"><span>📦 Paket</span><b id="planName">Free</b></div>
     <div class="set-row"><span>🎨 Tema</span>
       <select id="themeSelect" aria-label="Tema"><option value="mint">Senku Lab Mint</option><option value="violet">Violet</option><option value="amber">Amber</option><option value="light">Terang</option></select></div>
     <div class="set-row"><span>🗄️ Data &amp; Penyimpanan</span><span><button id="exportBtn">Export</button> <button id="resetBtn" class="danger">Reset</button></span></div>
     <div class="set-row"><span>⬆️ Update Aplikasi</span><button id="updateBtn" class="primary">Cek Update</button></div>
-    <div class="set-row"><span>ℹ️ Tentang SenkuMulti</span><span>›</span></div>
-    <div class="set-row"><span>❓ Bantuan &amp; Dukungan</span><span>›</span></div>
+    <div class="set-row set-info"><span>ℹ️ Tentang SenkuMulti<small>Versi 1.6.1 · Kerajaan Sains. Free: 10 slot + Broadcast. Pro: 20 slot, Muse Talk, Bank API Key lokal, Monitor Token.</small></span></div>
+    <div class="set-row set-info"><span>❓ Bantuan &amp; Dukungan<small>Domain resmi multi.senkustudio.my.id. Update lewat Pengaturan → Cek Update. Lisensi Pro 1 perangkat; pindah HP minta reset ke admin.</small></span></div>
   </div>
   <div class="card">
     <h3>🌐 Rekomendasi VPN: Proton VPN</h3>
@@ -257,11 +255,11 @@
   </div>
   <div class="card">
     <h3>⬆️ Update Aplikasi</h3>
-    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.5.9</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
+    <p class="hint" id="updateMsg">Versi terpasang: <b id="appVersion">v1.6.1</b>. Ketuk Cek Update — kalau ada versi baru, aplikasi mengunduhnya sendiri lalu membuka installer Android, tidak perlu unduh manual lagi.</p>
     <div class="update-bar" id="updateBar" hidden><i id="updateBarFill"></i></div>
     <p class="hint">Jujur soal izin: Android mungkin meminta izin <b>“Install aplikasi tidak dikenal”</b> sekali untuk SenkuMulti, dan Play Protect bisa muncul — itu normal untuk APK di luar Play Store. Update hanya diambil dari server resmi SenkuMulti dan sidik jari file (SHA-256) dicek sebelum install.</p>
   </div>
-  <button class="logout" data-goto="slots">➜ Keluar</button>
+  <button class="logout" data-goto="slots">‹ Kembali ke Beranda</button>
 </section>
 
 <!-- LAINNYA -->
@@ -277,7 +275,7 @@
 </section>
 </main>
 
-<footer>SenkuMulti · Kerajaan Sains · v1.5.9</footer>
+<footer>SenkuMulti · Kerajaan Sains · v1.6.1</footer>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
